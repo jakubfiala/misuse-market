@@ -1,23 +1,32 @@
 import React, { useState, useEffect } from 'react';
-import { BetYesButton, BetNoButton, BetInputAmount, ConfirmBetButton } from '../../buttons/trade/BetButtons';
 import MarketProjectionLayout from '../marketprojection/MarketProjectionLayout';
 import { submitBet } from './TradeUtils';
 import { useMarketLabels } from '../../../hooks/useMarketLabels';
 import { fetchTradingFees } from '../../../api/tradeApi';
 import { USER_CREDIT_REFRESH_EVENT } from '../../utils/userFinanceTools/FetchUserCredit';
 
+const QUICK_AMOUNTS = [1, 10, 50, 100];
 
-const BuySharesLayout = ({ marketId, market, token, onTransactionSuccess }) => {
-    const [betAmount, setBetAmount] = useState(1);
-    const [selectedOutcome, setSelectedOutcome] = useState(null);
+const formatChance = (probability) => (
+    Number.isFinite(probability) ? `${Math.round(probability * 100)}%` : ''
+);
+
+const BuySharesLayout = ({ marketId, market, token, onTransactionSuccess, currentProbability, initialOutcome = null }) => {
+    const [betAmount, setBetAmount] = useState(10);
+    const [selectedOutcome, setSelectedOutcome] = useState(initialOutcome);
     const [feeData, setFeeData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [showTerms, setShowTerms] = useState(false);
-    
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [message, setMessage] = useState(null);
+
     // Get custom labels for this market
     const { yesLabel, noLabel } = useMarketLabels(market);
     const showFeeSection = !isLoading && feeData;
     const hasVisibleFee = showFeeSection && (feeData.initialBetFee > 0 || feeData.buySharesFee > 0);
+    const yesChance = Number(currentProbability);
+    const amount = Number(betAmount) || 0;
+    const canSubmit = Boolean(selectedOutcome) && amount > 0 && !isSubmitting;
 
     useEffect(() => {
         const fetchFeeData = async () => {
@@ -37,67 +46,134 @@ const BuySharesLayout = ({ marketId, market, token, onTransactionSuccess }) => {
         fetchFeeData();
     }, [token]);
 
-
     const handleBetAmountChange = (event) => {
         const newAmount = parseInt(event.target.value, 10);
-        setShowTerms(false);
+        setMessage(null);
         setBetAmount(newAmount >= 0 ? newAmount : '');
+    };
+
+    const addAmount = (value) => {
+        setMessage(null);
+        setBetAmount((current) => (Number(current) || 0) + value);
     };
 
     const handleOutcomeSelection = (outcome) => {
         setSelectedOutcome(outcome);
-        setShowTerms(false);
+        setMessage(null);
     };
 
     const handleBetSubmission = () => {
         if (!token) {
-            alert('Please log in to place a bet.');
+            setMessage({ type: 'error', text: 'Log in to place a trade.' });
+            return;
+        }
+        if (!canSubmit) {
             return;
         }
 
-        const betData = {
-            marketId,
-            amount: betAmount,
-            outcome: selectedOutcome,
-        };
-
-        submitBet(betData, token, (data) => {
-            alert(`Bet placed successfully! ${data.amount} on ${data.outcome}`);
+        setIsSubmitting(true);
+        setMessage(null);
+        submitBet({ marketId, amount, outcome: selectedOutcome }, token, (data) => {
+            setIsSubmitting(false);
+            const label = data.outcome === 'NO' ? noLabel : yesLabel;
+            setMessage({ type: 'success', text: `Bought ${label} for 🪙 ${data.amount}.` });
             window.dispatchEvent(new Event(USER_CREDIT_REFRESH_EVENT));
             onTransactionSuccess();
         }, (error) => {
-            alert(`Error placing bet: ${error.message}`);
+            setIsSubmitting(false);
+            setMessage({ type: 'error', text: error.message || 'Trade failed. Please try again.' });
         });
     };
 
+    const outcomeButton = (outcome, label, chance) => {
+        const isYes = outcome === 'YES';
+        const selected = selectedOutcome === outcome;
+        const selectedStyle = isYes ? 'bg-yes text-white' : 'bg-no text-white';
+        const idleStyle = 'bg-surface-raised text-gray-300 hover:bg-gray-700';
+        return (
+            <button
+                type="button"
+                onClick={() => handleOutcomeSelection(outcome)}
+                aria-pressed={selected}
+                className={`flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-3 py-3 text-sm font-semibold transition-colors ${selected ? selectedStyle : idleStyle}`}
+            >
+                <span className="truncate">{label}</span>
+                {chance && <span className="shrink-0 opacity-80">{chance}</span>}
+            </button>
+        );
+    };
+
+    const submitStyle = selectedOutcome === 'NO'
+        ? 'bg-no hover:bg-no-hover'
+        : 'bg-yes hover:bg-yes-hover';
+
     return (
-        <div className="p-6 bg-blue-900 rounded-lg text-white">
-            <h2 className="text-xl mb-4">Purchase Shares</h2>
-            <div className="flex justify-center space-x-4 mb-4">
-                <BetNoButton 
-                    onClick={() => handleOutcomeSelection('NO')} 
-                    label={noLabel}
-                />
-                <BetYesButton 
-                    onClick={() => handleOutcomeSelection('YES')} 
-                    label={yesLabel}
+        <div className="text-white">
+            <div className="grid grid-cols-2 gap-2">
+                {outcomeButton('YES', yesLabel, formatChance(yesChance))}
+                {outcomeButton('NO', noLabel, formatChance(1 - yesChance))}
+            </div>
+
+            <label htmlFor={`buy-amount-${marketId}`} className="mb-1.5 mt-5 block text-sm font-semibold text-gray-400">
+                Amount
+            </label>
+            <div className="flex items-center rounded-lg border border-surface-border bg-gray-950 px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/30">
+                <span aria-hidden="true">🪙</span>
+                <input
+                    id={`buy-amount-${marketId}`}
+                    type="number"
+                    min="1"
+                    inputMode="numeric"
+                    value={betAmount}
+                    onChange={handleBetAmountChange}
+                    className="w-full bg-transparent px-2 py-3 text-right text-2xl font-bold tabular-nums text-white focus:outline-none"
                 />
             </div>
-            <div className="border-t border-gray-200 my-2"></div>
-            <div className="flex items-center space-x-4 mb-4">
-                <h2 className="text-xl">Amount</h2>
-                <BetInputAmount value={betAmount} onChange={handleBetAmountChange} />
+            <div className="mt-2 grid grid-cols-4 gap-1.5">
+                {QUICK_AMOUNTS.map((value) => (
+                    <button
+                        key={value}
+                        type="button"
+                        onClick={() => addAmount(value)}
+                        className="rounded-md bg-surface-raised py-1.5 text-xs font-semibold text-gray-300 transition-colors hover:bg-gray-700 hover:text-white"
+                    >
+                        +{value}
+                    </button>
+                ))}
             </div>
-            <ConfirmBetButton onClick={handleBetSubmission} selectedDirection={selectedOutcome} yesLabel={yesLabel} noLabel={noLabel} />
+
+            <button
+                type="button"
+                onClick={handleBetSubmission}
+                disabled={!canSubmit}
+                className={`mt-5 w-full rounded-lg py-3 text-base font-bold text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400 ${submitStyle}`}
+            >
+                {isSubmitting
+                    ? 'Placing trade…'
+                    : selectedOutcome
+                        ? `Buy ${selectedOutcome === 'NO' ? noLabel : yesLabel}`
+                        : 'Pick Yes or No'}
+            </button>
+
+            {message && (
+                <p
+                    role={message.type === 'error' ? 'alert' : 'status'}
+                    className={`mt-3 rounded-lg px-3 py-2 text-sm ${message.type === 'error' ? 'bg-no-soft text-red-200' : 'bg-yes-soft text-green-200'}`}
+                >
+                    {message.text}
+                </p>
+            )}
+
             <button
                 type="button"
                 onClick={() => setShowTerms((current) => !current)}
-                className="mt-2 w-full rounded border border-blue-200/60 px-4 py-2 text-sm font-semibold text-blue-50 hover:bg-white/10"
+                aria-expanded={showTerms}
+                className="mt-3 w-full text-center text-xs font-semibold text-gray-400 hover:text-white"
             >
-                Terms
+                {showTerms ? 'Hide payout estimate & fees' : 'Show payout estimate & fees'}
             </button>
             {showTerms && (
-                <div className="mt-3 border-t border-gray-200 pt-3">
+                <div className="mt-3 border-t border-surface-border pt-3">
                     {hasVisibleFee && (
                         <div className="mb-4">
                             {feeData.initialBetFee > 0 && (
@@ -113,11 +189,15 @@ const BuySharesLayout = ({ marketId, market, token, onTransactionSuccess }) => {
                             )}
                         </div>
                     )}
-                    <MarketProjectionLayout
-                        marketId={marketId}
-                        amount={betAmount}
-                        direction={selectedOutcome}
-                    />
+                    {selectedOutcome ? (
+                        <MarketProjectionLayout
+                            marketId={marketId}
+                            amount={betAmount}
+                            direction={selectedOutcome}
+                        />
+                    ) : (
+                        <p className="text-sm text-gray-400">Pick Yes or No to see where the price would move.</p>
+                    )}
                 </div>
             )}
         </div>

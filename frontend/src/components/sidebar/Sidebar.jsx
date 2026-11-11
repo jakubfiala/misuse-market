@@ -1,21 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../../helpers/AuthContent'
+import { Link, NavLink, useHistory, useLocation } from 'react-router-dom';
+import { useAuth } from '../../helpers/AuthContent';
 import useUserCredit from '../utils/userFinanceTools/FetchUserCredit';
 import LoginModalButton from '../modals/login/LoginModalClick';
 import {
-  AboutSVG,
-  AdminGearSVG,
-  CoinsSVG,
+  CreateSVG,
   HomeSVG,
-  LockPasswordSVG,
-  LogoutSVG,
   MarketsSVG,
   MenuGrowSVG,
   MenuShrinkSVG,
   ProfileSVG,
-  CreateSVG,
-  StatsSVG,
 } from '../../assets/components/SvgIcons';
 import useFrontendConfig from '../../hooks/useFrontendConfig';
 import {
@@ -23,66 +17,83 @@ import {
   totalPendingReviewCount,
 } from '../../api/adminReviewCountsApi';
 
-const SidebarBadge = ({ value }) => {
+const CountBadge = ({ value }) => {
   if (!value) return null;
   return (
-    <span className="ml-auto rounded-full bg-primary-pink px-2 py-0.5 text-[10px] font-bold leading-none text-white">
+    <span className='ml-1.5 rounded-full bg-no px-1.5 py-0.5 text-[10px] font-bold leading-none text-white'>
       {value > 99 ? '99+' : value}
     </span>
   );
 };
 
-const SidebarLink = ({ to, icon: Icon, children, onClick, badge = 0 }) => (
-  <li>
-    <Link
-      to={to}
-      className='flex items-center p-2 text-gray-300 rounded-lg hover:bg-gray-700 group transition-colors duration-200'
-      onClick={onClick}
-    >
-      <Icon className='w-5 h-5 text-gray-400 group-hover:text-white transition-colors duration-200' />
-      <span className='ml-3 text-sm'>{children}</span>
-      <SidebarBadge value={badge} />
-    </Link>
-  </li>
+const navLinkClass =
+  'flex items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-gray-400 transition-colors hover:bg-surface-raised hover:text-white';
+
+const TopLink = ({ to, children, badge = 0, onClick, exact = false }) => (
+  <NavLink
+    to={to}
+    exact={exact}
+    onClick={onClick}
+    className={navLinkClass}
+    activeClassName='!text-white'
+  >
+    {children}
+    <CountBadge value={badge} />
+  </NavLink>
 );
+
+const HeaderSearch = ({ className = '', onSubmitted }) => {
+  const history = useHistory();
+  const [query, setQuery] = useState('');
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const q = query.trim();
+    history.push(q ? `/markets?q=${encodeURIComponent(q)}` : '/markets');
+    onSubmitted?.();
+  };
+
+  return (
+    <form role='search' onSubmit={handleSubmit} className={className}>
+      <label htmlFor='header-search' className='sr-only'>Search markets</label>
+      <div className='relative'>
+        <svg className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
+          <circle cx='11' cy='11' r='7' />
+          <path d='m20 20-3.5-3.5' />
+        </svg>
+        <input
+          id='header-search'
+          type='search'
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder='Search markets'
+          className='w-full rounded-lg border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-white placeholder-gray-500 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
+        />
+      </div>
+    </form>
+  );
+};
 
 const Sidebar = () => {
   const { isLoggedIn, token, usertype, moderatorStatus, logout, changePasswordNeeded, username } = useAuth();
   const location = useLocation();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [pendingReviewCount, setPendingReviewCount] = useState(0);
-  const { userCredit, loading, error } = useUserCredit(username); // Correct destructuring
+  const { userCredit } = useUserCredit(username);
   const { frontendConfig } = useFrontendConfig();
   const isModeratorMode = frontendConfig?.game?.mode === 'moderator';
   const isActiveModerator = usertype === 'MODERATOR' && moderatorStatus === 'active';
   const isSuspendedModerator = usertype === 'MODERATOR' && moderatorStatus === 'suspended';
-  const canCreateMarket = isLoggedIn && usertype !== 'ADMIN' && !changePasswordNeeded && !isSuspendedModerator && (!isModeratorMode || isActiveModerator);
-  const reviewPageOwnsCounts = usertype === 'ADMIN' && (
+  const isAdmin = usertype === 'ADMIN';
+  const canCreateMarket = isLoggedIn && !isAdmin && !changePasswordNeeded && !isSuspendedModerator && (!isModeratorMode || isActiveModerator);
+  const reviewPageOwnsCounts = isAdmin && (
     location.pathname === '/admin' || location.pathname.startsWith('/admin/markets')
   );
 
-  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
-
-  const renderCredit = () => {
-    if (loading) return <p>Loading...</p>;  // Check usage here
-    if (error) return <p>Error: {error}</p>;
-    if (userCredit !== null) return <p>🪙 {userCredit}</p>;
-    return <p>No credit information available</p>;
-  };
-
+  // Close the mobile menu whenever the route changes.
   useEffect(() => {
-    const handleOutsideClick = (event) => {
-      if (
-        !document.getElementById('sidebar').contains(event.target) &&
-        isSidebarOpen
-      ) {
-        setIsSidebarOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [isSidebarOpen]);
+    setIsMenuOpen(false);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     const handleReviewCounts = (event) => {
@@ -98,7 +109,7 @@ const Sidebar = () => {
     if (reviewPageOwnsCounts) {
       return undefined;
     }
-    if (!isLoggedIn || usertype !== 'ADMIN' || !token || changePasswordNeeded) {
+    if (!isLoggedIn || !isAdmin || !token || changePasswordNeeded) {
       setPendingReviewCount(0);
       return undefined;
     }
@@ -122,184 +133,153 @@ const Sidebar = () => {
       ignore = true;
       window.clearInterval(intervalId);
     };
-  }, [isLoggedIn, usertype, token, changePasswordNeeded, reviewPageOwnsCounts]);
+  }, [isLoggedIn, isAdmin, token, changePasswordNeeded, reviewPageOwnsCounts]);
 
   const handleLogoutClick = () => {
     logout();
-    setIsSidebarOpen(false);
+    setIsMenuOpen(false);
   };
 
-  const renderLinks = () => {
-    if (!isLoggedIn) {
-      return (
-        <>
-          <SidebarLink to='/' icon={HomeSVG}>
-            Home
-          </SidebarLink>
-          <li>
-            <LoginModalButton />
-          </li>
-          <SidebarLink to='/markets' icon={MarketsSVG}>
-            Markets
-          </SidebarLink>
-          <SidebarLink to='/about' icon={AboutSVG}>
-            About
-          </SidebarLink>
-          <SidebarLink to='/stats' icon={StatsSVG}>
-            Stats
-          </SidebarLink>
-        </>
-      );
+  const primaryLinks = () => {
+    if (isLoggedIn && changePasswordNeeded) {
+      return <TopLink to='/changepassword'>Change password</TopLink>;
     }
-
-    if (usertype === 'ADMIN') {
-      return (
-        <>
-          <SidebarLink to='/admin/markets/review' icon={AdminGearSVG} badge={pendingReviewCount}>
-            Review Markets
-          </SidebarLink>
-          <SidebarLink to='/admin/users' icon={ProfileSVG}>
-            User Governance
-          </SidebarLink>
-          <SidebarLink to='/admin/cms' icon={AdminGearSVG}>
-            CMS
-          </SidebarLink>
-          <SidebarLink to='/markets' icon={MarketsSVG}>
-            Markets
-          </SidebarLink>
-          <SidebarLink to='/about' icon={AboutSVG}>
-            About
-          </SidebarLink>
-          <SidebarLink to='/stats' icon={StatsSVG}>
-            System Stats
-          </SidebarLink>
-          <SidebarLink to='/' icon={LogoutSVG} onClick={handleLogoutClick}>
-            Logout
-          </SidebarLink>
-        </>
-      );
-    }
-
-    if (changePasswordNeeded) {
-      return (
-        <>
-          <SidebarLink to='/changepassword' icon={LockPasswordSVG}>
-            Change Password
-          </SidebarLink>
-          <SidebarLink to='/' icon={LogoutSVG} onClick={handleLogoutClick}>
-            Logout
-          </SidebarLink>
-        </>
-      );
-    }
-
     return (
       <>
-        <SidebarLink to='/profile' icon={CoinsSVG} >
-          {renderCredit()}
-        </SidebarLink>      
-        <SidebarLink to='/' icon={HomeSVG}>
-          Home
-        </SidebarLink>
-        <SidebarLink to='/profile' icon={ProfileSVG}>
-          Profile
-        </SidebarLink>
-        <SidebarLink to='/markets' icon={MarketsSVG}>
-          Markets
-        </SidebarLink>
-        {canCreateMarket && (
-          <SidebarLink to='/create' icon={CreateSVG}>
-            Create
-          </SidebarLink>
+        <TopLink to='/markets'>Markets</TopLink>
+        {isAdmin && (
+          <>
+            <TopLink to='/admin/markets/review' badge={pendingReviewCount}>Review</TopLink>
+            <TopLink to='/admin/users'>Users</TopLink>
+            <TopLink to='/admin/cms'>CMS</TopLink>
+          </>
         )}
-        {isActiveModerator && (
-          <SidebarLink to='/profile?tab=Markets' icon={AdminGearSVG}>
-            My Market Reviews
-          </SidebarLink>
-        )}
-        <SidebarLink to='/about' icon={AboutSVG}>
-          About
-        </SidebarLink>
-        <SidebarLink to='/stats' icon={StatsSVG}>
-          Stats
-        </SidebarLink>
-        <SidebarLink to='/' icon={LogoutSVG} onClick={handleLogoutClick}>
-          Logout
-        </SidebarLink>
+        {isActiveModerator && <TopLink to='/profile?tab=Markets'>My reviews</TopLink>}
+        <TopLink to='/stats'>{isAdmin ? 'System stats' : 'Leaderboard'}</TopLink>
+        <TopLink to='/about'>How it works</TopLink>
       </>
+    );
+  };
+
+  const accountControls = () => {
+    if (!isLoggedIn) {
+      return (
+        <LoginModalButton className='rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover' />
+      );
+    }
+    return (
+      <div className='flex items-center gap-2'>
+        {canCreateMarket && (
+          <Link
+            to='/create'
+            className='hidden rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover sm:inline-flex'
+          >
+            + Create
+          </Link>
+        )}
+        {!isAdmin && !changePasswordNeeded && (
+          <Link
+            to='/profile'
+            className='flex flex-col items-end rounded-lg px-2 py-1 leading-tight transition-colors hover:bg-surface-raised'
+            title='Your balance'
+          >
+            <span className='text-[11px] text-gray-400'>Cash</span>
+            <span className='text-sm font-semibold tabular-nums text-yes'>
+              🪙 {userCredit ?? '—'}
+            </span>
+          </Link>
+        )}
+        {!isAdmin && !changePasswordNeeded && (
+          <Link
+            to='/profile'
+            className='hidden h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-accent to-violet-500 text-sm font-bold uppercase text-white sm:flex'
+            aria-label='Profile'
+            title={`@${username}`}
+          >
+            {String(username || '?').charAt(0)}
+          </Link>
+        )}
+        <button
+          type='button'
+          onClick={handleLogoutClick}
+          className='hidden rounded-lg px-3 py-2 text-sm font-medium text-gray-400 transition-colors hover:bg-surface-raised hover:text-white lg:block'
+        >
+          Log out
+        </button>
+      </div>
     );
   };
 
   return (
     <>
-      <aside
-        id='sidebar'
-        className={`fixed top-0 left-0 z-30 w-48 h-screen bg-gray-800 text-white flex flex-col transition-transform duration-300 ease-in-out ${
-          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } md:relative md:translate-x-0`}
-      >
-        <div className='flex items-center justify-between p-3 border-b border-gray-700'>
-          <h2 className='text-lg font-bold'>SocialPredict</h2>
-          <button
-            onClick={toggleSidebar}
-            className='md:hidden'
-            aria-label={isSidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={isSidebarOpen}
-          >
-            {isSidebarOpen ? (
-              <MenuShrinkSVG className='w-5 h-5' />
-            ) : (
-              <MenuGrowSVG className='w-5 h-5' />
-            )}
-          </button>
-        </div>
-        <nav className='flex-grow overflow-y-auto px-2 py-3' aria-label='Primary navigation'>
-          <ul className='space-y-1'>{renderLinks()}</ul>
-        </nav>
-        <footer className='border-t border-gray-700 p-2'>
-          <p className='text-xs text-center'>📈 Built with SocialPredict</p>
-          <p className='text-xs text-center'>
-            <a
-              href='https://github.com/openpredictionmarkets/socialpredict'
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-blue-400 hover:text-blue-300'
+      <header id='sidebar' className='sticky top-0 z-40 border-b border-surface-border bg-primary-background/95 backdrop-blur'>
+        <div className='mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6'>
+          <Link to='/' className='flex shrink-0 items-center gap-2 text-white no-underline'>
+            <span className='flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-sm font-black'>SP</span>
+            <span className='hidden text-lg font-bold tracking-tight sm:inline'>SocialPredict</span>
+          </Link>
+
+          <HeaderSearch className='mx-2 hidden max-w-md flex-1 md:block' />
+
+          <nav className='hidden items-center lg:flex' aria-label='Primary navigation'>
+            {primaryLinks()}
+          </nav>
+
+          <div className='ml-auto flex items-center gap-2'>
+            {accountControls()}
+            <button
+              type='button'
+              onClick={() => setIsMenuOpen((open) => !open)}
+              className='rounded-lg p-2 text-gray-400 hover:bg-surface-raised hover:text-white lg:hidden'
+              aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMenuOpen}
             >
-              ⭐ Star Us on Github!
-            </a>
-          </p>
-        </footer>
-      </aside>
-      {!isSidebarOpen && (
-        <div className='fixed bottom-0 left-0 right-0 z-50 bg-gray-800 text-white flex justify-around items-center p-2 md:hidden'>
-          <Link to='/' className='text-gray-300 hover:text-white' aria-label='Home'>
-            <HomeSVG className='w-5 h-5' />
-          </Link>
-          <Link to='/markets' className='text-gray-300 hover:text-white' aria-label='Markets'>
-            <MarketsSVG className='w-5 h-5' />
-          </Link>
-          {canCreateMarket ? (
-            <Link to='/create' className='text-gray-300 hover:text-white' aria-label='Create market'>
-              <CreateSVG className='w-5 h-5' />
-            </Link>
-          ) : !isLoggedIn ? (
-            <LoginModalButton iconOnly={true} />
-          ) : null}
-          {isLoggedIn && (
-            <Link to='/profile' className='text-gray-300 hover:text-white' aria-label='Profile'>
-              <ProfileSVG className='w-5 h-5' />
-            </Link>
-          )}
-          <button
-            onClick={toggleSidebar}
-            className='text-gray-300 hover:text-white'
-            aria-label='Open navigation menu'
-            aria-expanded={isSidebarOpen}
-          >
-            <MenuGrowSVG className='w-5 h-5' />
-          </button>
+              {isMenuOpen ? <MenuShrinkSVG className='h-5 w-5' /> : <MenuGrowSVG className='h-5 w-5' />}
+            </button>
+          </div>
         </div>
-      )}
+
+        {isMenuOpen && (
+          <div className='border-t border-surface-border px-4 pb-4 pt-3 lg:hidden'>
+            <HeaderSearch className='mb-3 md:hidden' />
+            <nav className='flex flex-col' aria-label='Mobile navigation'>
+              <TopLink to='/' exact>Home</TopLink>
+              {primaryLinks()}
+              {canCreateMarket && <TopLink to='/create'>Create market</TopLink>}
+              {isLoggedIn && !isAdmin && !changePasswordNeeded && <TopLink to='/profile'>Profile</TopLink>}
+              {isLoggedIn && (
+                <button type='button' onClick={handleLogoutClick} className={`${navLinkClass} text-left`}>
+                  Log out
+                </button>
+              )}
+            </nav>
+          </div>
+        )}
+      </header>
+
+      <nav
+        className='fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-surface-border bg-primary-background/95 p-2 backdrop-blur md:hidden'
+        aria-label='Quick navigation'
+      >
+        <Link to='/' className='p-2 text-gray-400 hover:text-white' aria-label='Home'>
+          <HomeSVG className='h-5 w-5' />
+        </Link>
+        <Link to='/markets' className='p-2 text-gray-400 hover:text-white' aria-label='Markets'>
+          <MarketsSVG className='h-5 w-5' />
+        </Link>
+        {canCreateMarket ? (
+          <Link to='/create' className='p-2 text-gray-400 hover:text-white' aria-label='Create market'>
+            <CreateSVG className='h-5 w-5' />
+          </Link>
+        ) : !isLoggedIn ? (
+          <LoginModalButton iconOnly={true} />
+        ) : null}
+        {isLoggedIn && !isAdmin && (
+          <Link to='/profile' className='p-2 text-gray-400 hover:text-white' aria-label='Profile'>
+            <ProfileSVG className='h-5 w-5' />
+          </Link>
+        )}
+      </nav>
     </>
   );
 };

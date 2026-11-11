@@ -1380,8 +1380,8 @@ export default function GroupedMarketDetailsLayout({
       <div className='h-32 md:hidden' />
 
       {showTradeModal && (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50'>
-          <div className='bet-modal relative m-4 mx-auto max-h-[90vh] w-[min(94vw,780px)] overflow-y-auto rounded-lg bg-blue-900 p-6 text-white shadow-xl'>
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm'>
+          <div className='bet-modal relative m-4 mx-auto max-h-[90vh] w-[min(94vw,780px)] overflow-y-auto rounded-lg bg-surface border border-surface-border p-6 text-white shadow-xl'>
             <div className='mb-4 pr-8'>
               <h2 className='text-xl'>Trade</h2>
               <p className='mt-1 text-sm text-gray-300'>
@@ -1432,7 +1432,7 @@ export default function GroupedMarketDetailsLayout({
                     onTransactionSuccess={handleTransactionSuccess}
                   />
                 ) : (
-                  <div className='rounded-lg bg-blue-900 p-6 text-sm text-white'>
+                  <div className='rounded-lg bg-surface border border-surface-border p-6 text-sm text-white'>
                     This answer is not open for trading.
                   </div>
                 )}
@@ -1450,7 +1450,7 @@ export default function GroupedMarketDetailsLayout({
       )}
 
       {showResolveModal && (
-        <div className='fixed inset-0 z-50 flex items-center justify-center bg-gray-600 bg-opacity-50'>
+        <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm'>
           <div className='relative m-6 mx-auto max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg bg-blue-950 p-6 text-white shadow-xl'>
             <h2 className='mb-2 text-xl font-semibold'>Resolve Grouped Market</h2>
             <p className='mb-4 text-sm text-blue-100/80'>
@@ -1467,7 +1467,7 @@ export default function GroupedMarketDetailsLayout({
                 className={`rounded-md border px-3 py-2 text-left text-sm transition ${
                   resolveMode === 'exclusive_yes'
                     ? 'border-sky-300 bg-sky-800 text-white'
-                    : 'border-blue-800 bg-blue-900 text-blue-100 hover:bg-blue-800'
+                    : 'border-surface-border bg-surface border border-surface-border text-blue-100 hover:bg-gray-700'
                 }`}
               >
                 <span className='block font-semibold'>One answer resolves YES</span>
@@ -1479,7 +1479,7 @@ export default function GroupedMarketDetailsLayout({
                 className={`rounded-md border px-3 py-2 text-left text-sm transition ${
                   resolveMode === 'manual'
                     ? 'border-sky-300 bg-sky-800 text-white'
-                    : 'border-blue-800 bg-blue-900 text-blue-100 hover:bg-blue-800'
+                    : 'border-surface-border bg-surface border border-surface-border text-blue-100 hover:bg-gray-700'
                 }`}
               >
                 <span className='block font-semibold'>Resolve each answer manually</span>
@@ -1491,7 +1491,7 @@ export default function GroupedMarketDetailsLayout({
                 className={`rounded-md border px-3 py-2 text-left text-sm transition ${
                   resolveMode === 'na'
                     ? 'border-sky-300 bg-sky-800 text-white'
-                    : 'border-blue-800 bg-blue-900 text-blue-100 hover:bg-blue-800'
+                    : 'border-surface-border bg-surface border border-surface-border text-blue-100 hover:bg-gray-700'
                 }`}
               >
                 <span className='block font-semibold'>Resolve group N/A</span>
@@ -1504,7 +1504,7 @@ export default function GroupedMarketDetailsLayout({
                 {sortedAnswers.map((answer) => (
                   <label
                     key={answer.marketId}
-                    className='flex cursor-pointer items-center gap-3 rounded-md border border-blue-800 bg-blue-900 px-3 py-2 text-sm hover:bg-blue-800'
+                    className='flex cursor-pointer items-center gap-3 rounded-md border border-surface-border bg-surface border border-surface-border px-3 py-2 text-sm hover:bg-gray-700'
                   >
                     <input
                       type='radio'
@@ -1524,7 +1524,7 @@ export default function GroupedMarketDetailsLayout({
             ) : (
               <div className='mb-4 grid gap-2'>
                 {sortedAnswers.map((answer) => (
-                  <div key={answer.marketId} className='rounded-md border border-blue-800 bg-blue-900 p-3'>
+                  <div key={answer.marketId} className='rounded-md border border-surface-border bg-surface border border-surface-border p-3'>
                     <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
                       <span className='font-semibold'>{answer.answerLabel}</span>
                       <span className='text-xs text-blue-100/70'>Market #{answer.marketId}</span>
@@ -1553,11 +1553,11 @@ export default function GroupedMarketDetailsLayout({
               </div>
             )}
 
-            <div className='flex flex-wrap justify-end gap-2 border-t border-blue-800 pt-4'>
+            <div className='flex flex-wrap justify-end gap-2 border-t border-surface-border pt-4'>
               <button
                 type='button'
                 onClick={() => setShowResolveModal(false)}
-                className='rounded-md border border-blue-700 px-4 py-2 text-sm text-blue-100 transition hover:bg-blue-900'
+                className='rounded-md border border-blue-700 px-4 py-2 text-sm text-blue-100 transition hover:bg-surface border border-surface-border'
               >
                 Cancel
               </button>

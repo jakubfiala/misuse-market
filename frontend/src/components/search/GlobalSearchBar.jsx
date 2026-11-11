@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { searchMarkets } from '../../api/marketsApi';
 import { RegularInput } from '../inputs/InputBar';
 
-const GlobalSearchBar = ({ onSearchResults, currentStatus, isSearching, setIsSearching, tagSlug = '' }) => {
-    const [query, setQuery] = useState('');
+const GlobalSearchBar = ({ onSearchResults, currentStatus, isSearching, setIsSearching, tagSlug = '', initialQuery = '' }) => {
+    const [query, setQuery] = useState(initialQuery);
     const [loading, setLoading] = useState(false);
 
     // Debounce search queries - trigger on query OR status change

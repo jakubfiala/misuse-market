@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import ResolutionAlert from '../resolutions/ResolutionAlert';
 import MarketChart from '../charts/MarketChart';
 import ActivityTabs from '../../components/tabs/ActivityTabs';
 import ResolveModalButton from '../modals/resolution/ResolveModal';
 import TradeCTA from '../TradeCTA';
 import TradeTabs from '../../components/tabs/TradeTabs';
-import { BetButton } from '../buttons/trade/BetButtons';
+import LoginModalButton from '../modals/login/LoginModalClick';
 import formatResolutionDate from '../../helpers/formatResolutionDate';
 import StewardTag, { stewardUsernameFor } from '../markets/StewardTag';
 import MarketTagChips from '../markets/MarketTagChips';
@@ -47,8 +48,13 @@ function MarketDetailsTable({
     ? freshnessGeneratedAt.toLocaleTimeString()
     : '';
 
+  const requestedSide = new URLSearchParams(useLocation().search).get('side');
+  const initialOutcome = ['YES', 'NO'].includes(requestedSide) ? requestedSide : null;
   const [showFullDescription, setShowFullDescription] = useState(false);
-  const [showBetModal, setShowBetModal] = useState(false);
+  // A Yes/No click on a market card opens the trade sheet straight away on small screens.
+  const [showBetModal, setShowBetModal] = useState(
+    () => Boolean(initialOutcome) && window.matchMedia?.('(max-width: 1023px)').matches,
+  );
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [amendmentBody, setAmendmentBody] = useState('');
   const [amendmentReason, setAmendmentReason] = useState('');
@@ -126,240 +132,249 @@ function MarketDetailsTable({
     );
   }
 
-  return (
-    <div className='bg-gray-900 text-gray-300 p-4 rounded-lg shadow-lg w-full'>
-      <ResolutionAlert
-        isResolved={safeMarket.isResolved}
-        resolutionResult={safeMarket.resolutionResult}
-        market={safeMarket}
-      />
+  const isClosed = !safeMarket.isResolved && safeMarket.resolutionDateTime && new Date(safeMarket.resolutionDateTime) <= new Date();
+  const chancePct = Math.round(currentProbability * 100);
+  const isLongDescription = marketDescription.length > 320;
+  const visibleDescription = isLongDescription && !showFullDescription
+    ? `${marketDescription.slice(0, 320).trimEnd()}…`
+    : marketDescription;
+  const endsLabel = safeMarket.resolutionDateTime
+    ? new Date(safeMarket.resolutionDateTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+    : '—';
 
-      <div className='mb-4'>
-        <h1
-          className='text-xl font-semibold text-white mb-2 break-words line-clamp-2'
-          title={safeMarket.questionTitle}
-        >
-          {safeMarket.questionTitle}
-        </h1>
-        <div className='flex flex-wrap items-center gap-2 text-sm text-gray-400'>
-          <a
-            href={`/user/${creatorUsername}`}
-            className='hover:text-blue-400 transition-colors duration-200'
-          >
-            <span role='img' aria-label='Creator'>
-              {creatorEmoji}
-            </span>
-            @{creatorUsername}
-          </a>
-          <StewardTag username={stewardUsername} creatorUsername={creatorUsername} />
-          <span>•</span>
-          <span>🪙 {currentProbability.toFixed(2)}</span>
+  const tradeStatus = () => {
+    if (safeMarket.isResolved) {
+      return <p className='text-sm text-gray-300'>This market is resolved. Trading has ended.</p>;
+    }
+    if (isClosed) {
+      return <p className='text-sm text-gray-300'>Trading closed on {endsLabel}. Waiting for the result.</p>;
+    }
+    if (!isLoggedIn) {
+      return (
+        <div className='space-y-3 text-center'>
+          <p className='text-sm text-gray-300'>Log in to buy {safeMarket.yesLabel || 'Yes'} or {safeMarket.noLabel || 'No'} on this market.</p>
+          <LoginModalButton className='w-full rounded-lg bg-accent py-3 text-sm font-bold text-white transition-colors hover:bg-accent-hover' />
         </div>
-        <MarketTagChips tags={safeMarket.tags || []} className='mt-3' />
-      </div>
+      );
+    }
+    return null;
+  };
 
-      <div className='mb-4'>
-        <MarketChart
-          data={probabilityChanges}
-          currentProbability={currentProbability}
-          title='Probability Changes'
-          className='w-full'
-          closeDateTime={safeMarket.resolutionDateTime}
-          yesLabel={safeMarket.yesLabel}
-          noLabel={safeMarket.noLabel}
+  const resolveButton = canResolveMarket && (
+    <ResolveModalButton
+      marketId={resolvedMarketId}
+      token={token}
+      market={market}
+      onResolved={handleMarketResolved}
+      disabled={!token}
+      className='text-xs px-4 py-2'
+    />
+  );
+
+  return (
+    <div className='grid w-full gap-6 text-gray-300 lg:grid-cols-[minmax(0,1fr)_340px]'>
+      <div className='min-w-0'>
+        <ResolutionAlert
+          isResolved={safeMarket.isResolved}
+          resolutionResult={safeMarket.resolutionResult}
+          market={safeMarket}
         />
-      </div>
 
-      <div className='mb-4'>
-        <button
-          onClick={() => setShowFullDescription(!showFullDescription)}
-          className='w-full py-2 bg-gray-700 hover:bg-gray-600 transition-colors duration-200 rounded-lg text-center text-sm'
-        >
-          {showFullDescription ? 'Hide Contract Text' : 'Show Full Contract Text'}
-        </button>
-      </div>
-      {showFullDescription && (
-        <div className='mb-4 bg-gray-800 p-4 rounded-lg'>
-          <div
-            className="grid gap-4 text-sm break-words"
-            style={{
-              wordBreak: 'break-word',
-              overflowWrap: 'break-word',
-              hyphens: 'auto',
-            }}
-          >
-            <section>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-gray-400">
-                Description
-              </h2>
-              {marketDescription.trim() ? (
-                <p className="whitespace-pre-wrap">{marketDescription}</p>
-              ) : (
-                <p className="text-gray-500 italic">No description provided.</p>
-              )}
-            </section>
-            {descriptionAmendments.length > 0 && (
-              <section className="grid gap-3">
-                <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-sky-200">Amendments</h2>
-                {descriptionAmendments.map((amendment, index) => (
-                  <article key={amendment.id || amendment.version} className="rounded-md border border-sky-900/70 bg-sky-950/30 p-3">
-                    <div className="mb-2 flex flex-wrap gap-2 text-xs text-sky-100/80">
-                      <span>Amendment {index + 1}</span>
-                      <span>Submitted by @{amendment.createdBy}</span>
-                      {amendment.approvedAt && <span>Approved {new Date(amendment.approvedAt).toLocaleString()}</span>}
-                    </div>
-                    <MarkdownLite className="text-gray-200">{amendment.body}</MarkdownLite>
-                  </article>
-                ))}
-              </section>
+        <header className='mb-4'>
+          <MarketTagChips tags={safeMarket.tags || []} className='mb-3' />
+          <h1 className='break-words text-2xl font-bold leading-tight text-white sm:text-[28px]'>
+            {safeMarket.questionTitle}
+          </h1>
+          <div className='mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-400'>
+            <span className='tabular-nums'>🪙 {Math.round(totalVolume).toLocaleString()} Vol.</span>
+            <span className='tabular-nums'>{numUsers} traders</span>
+            <span>{safeMarket.isResolved || isClosed ? 'Ended' : 'Ends'} {endsLabel}</span>
+            <Link to={`/user/${creatorUsername}`} className='no-underline transition-colors hover:text-white'>
+              <span role='img' aria-label='Creator'>{creatorEmoji === 'NONE' ? DEFAULT_CREATOR_EMOJI : creatorEmoji}</span> @{creatorUsername}
+            </Link>
+            <StewardTag username={stewardUsername} creatorUsername={creatorUsername} />
+          </div>
+        </header>
+
+        <section className='rounded-xl border border-surface-border bg-surface p-4'>
+          <p className='flex items-baseline gap-2'>
+            <span className={`text-3xl font-bold tabular-nums ${chancePct >= 50 ? 'text-yes' : 'text-no'}`}>{chancePct}%</span>
+            <span className='text-sm font-semibold text-gray-400'>chance of {safeMarket.yesLabel || 'Yes'}</span>
+          </p>
+          <MarketChart
+            data={probabilityChanges}
+            currentProbability={currentProbability}
+            title='Price history'
+            className='w-full'
+            closeDateTime={safeMarket.resolutionDateTime}
+            yesLabel={safeMarket.yesLabel}
+            noLabel={safeMarket.noLabel}
+          />
+        </section>
+
+        {(tradeStatus() || resolveButton) && (
+          <div className='mt-4 space-y-3 rounded-xl border border-surface-border bg-surface p-4 lg:hidden'>
+            {tradeStatus()}
+            {resolveButton && <div className='flex justify-center'>{resolveButton}</div>}
+          </div>
+        )}
+
+        <section className='mt-6' aria-labelledby='rules-heading'>
+          <h2 id='rules-heading' className='mb-2 text-lg font-semibold text-white'>Rules</h2>
+          <div className='break-words text-sm leading-relaxed text-gray-300' style={{ overflowWrap: 'break-word' }}>
+            {marketDescription.trim() ? (
+              <p className='whitespace-pre-wrap'>{visibleDescription}</p>
+            ) : (
+              <p className='italic text-gray-500'>No description provided.</p>
+            )}
+            {isLongDescription && (
+              <button
+                type='button'
+                onClick={() => setShowFullDescription(!showFullDescription)}
+                className='mt-1 text-sm font-semibold text-accent hover:text-accent-hover'
+              >
+                {showFullDescription ? 'Show less' : 'Show more'}
+              </button>
             )}
           </div>
-        </div>
-      )}
-
-      {canProposeDescriptionAmendment && (
-        <form onSubmit={submitDescriptionAmendment} className="mb-4 grid gap-3 rounded-lg border border-sky-800/60 bg-sky-950/20 p-4">
-          <div>
-            <p className="text-sm font-semibold text-sky-100">Propose Description Amendment</p>
-            <p className="mt-1 text-xs text-sky-100/70">
-              Titles are immutable. Description changes are append-only, versioned, and require admin approval before becoming public contract text.
-            </p>
-          </div>
-          {amendmentMessage && (
-            <div className="rounded-md bg-emerald-700 p-3 text-sm text-white">{amendmentMessage}</div>
-          )}
-          {amendmentError && (
-            <div className="rounded-md bg-red-700 p-3 text-sm text-white">{amendmentError}</div>
-          )}
-          <textarea
-            value={amendmentBody}
-            onChange={(event) => setAmendmentBody(event.target.value)}
-            rows={5}
-            maxLength={2000}
-            placeholder="Append clarification using markdown-lite: bold, italic, inline code, links, lists, and blockquotes. Raw HTML is not allowed."
-            className="rounded-md border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-white focus:border-primary-pink focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
-            required
-          />
-          {amendmentBody && (
-            <div className="rounded-md border border-gray-700 bg-gray-950 p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-gray-400">Preview</p>
-              <MarkdownLite>{amendmentBody}</MarkdownLite>
+          {descriptionAmendments.length > 0 && (
+            <div className='mt-4 grid gap-3'>
+              <h3 className='text-sm font-semibold text-white'>Amendments</h3>
+              {descriptionAmendments.map((amendment, index) => (
+                <article key={amendment.id || amendment.version} className='rounded-lg border border-surface-border bg-surface p-3'>
+                  <div className='mb-2 flex flex-wrap gap-2 text-xs text-gray-400'>
+                    <span>Amendment {index + 1}</span>
+                    <span>Submitted by @{amendment.createdBy}</span>
+                    {amendment.approvedAt && <span>Approved {new Date(amendment.approvedAt).toLocaleString()}</span>}
+                  </div>
+                  <MarkdownLite className='text-gray-200'>{amendment.body}</MarkdownLite>
+                </article>
+              ))}
             </div>
           )}
-          <input
-            type="text"
-            value={amendmentReason}
-            onChange={(event) => setAmendmentReason(event.target.value)}
-            maxLength={500}
-            placeholder="Optional submit reason for admin review"
-            className="rounded-md border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-white focus:border-primary-pink focus:outline-none focus:ring-2 focus:ring-primary-pink/40"
-          />
-          <button
-            type="submit"
-            disabled={submittingAmendment || !amendmentBody.trim()}
-            className="justify-self-start rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-600 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {submittingAmendment ? 'Submitting...' : 'Submit Amendment for Review'}
-          </button>
-        </form>
-      )}
-
-      <div className='grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-4'>
-        {[
-          { label: 'Users', value: `${numUsers}`, icon: '👤' },
-          { 
-            label: 'Volume', 
-            value: `${Math.round(totalVolume)}`,
-            icon: '📊' 
-          },
-          { label: 'Comments', value: '0', icon: '💬' },
-          {
-            label: 'Closes',
-            value: safeMarket.isResolved
-              ? 'Closed'
-              : formatResolutionDate(safeMarket.resolutionDateTime),
-            icon: '📅',
-          },
-        ].map((item, index) => (
-          <div key={index} className='bg-gray-800 p-2 rounded-lg'>
-            <div className='text-xs text-gray-400'>{item.label}</div>
-            <div className='text-sm font-semibold truncate'>
-              {item.icon} {item.value}
+          <dl className='mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4'>
+            <div>
+              <dt className='text-xs text-gray-500'>Market opened</dt>
+              <dd className='text-gray-200'>{safeMarket.createdAt ? new Date(safeMarket.createdAt).toLocaleDateString() : '—'}</dd>
             </div>
-          </div>
-        ))}
-      </div>
-
-      {marketDust > 0 && (
-        <div className='grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-4'>
-          <div className='bg-gray-800 p-2 rounded-lg'>
-            <div className='text-xs text-gray-400'>Dust</div>
-            <div className='text-sm font-semibold truncate'>
-              ✨ {marketDust}
+            <div>
+              <dt className='text-xs text-gray-500'>Trading ends</dt>
+              <dd className='text-gray-200'>{safeMarket.isResolved ? 'Resolved' : formatResolutionDate(safeMarket.resolutionDateTime)}</dd>
             </div>
-          </div>
-          <div className='bg-gray-800 p-2 rounded-lg opacity-50'>
-            <div className='text-xs text-gray-400'>—</div>
-            <div className='text-sm font-semibold truncate'>—</div>
-          </div>
-          <div className='bg-gray-800 p-2 rounded-lg opacity-50'>
-            <div className='text-xs text-gray-400'>—</div>
-            <div className='text-sm font-semibold truncate'>—</div>
-          </div>
-          <div className='bg-gray-800 p-2 rounded-lg opacity-50'>
-            <div className='text-xs text-gray-400'>—</div>
-            <div className='text-sm font-semibold truncate'>—</div>
-          </div>
-        </div>
-      )}
+            <div>
+              <dt className='text-xs text-gray-500'>Resolver</dt>
+              <dd className='truncate text-gray-200'>@{stewardUsername || creatorUsername}</dd>
+            </div>
+            {marketDust > 0 && (
+              <div>
+                <dt className='text-xs text-gray-500'>Dust</dt>
+                <dd className='text-gray-200'>✨ {marketDust}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
 
-      {freshnessLabel && (
-        <p className="mb-4 text-center text-xs text-gray-500">
-          Display widgets generated at {freshnessLabel}. Trade confirmations remain authoritative.
-        </p>
-      )}
-
-      <div className='flex items-center justify-center mb-4 space-x-4 py-4'>
-        {canResolveMarket && (
-          <ResolveModalButton
-            marketId={resolvedMarketId}
-            token={token}
-            market={market}
-            onResolved={handleMarketResolved}
-            disabled={!token}
-            className='text-xs px-4 py-2'
-          />
+        {canProposeDescriptionAmendment && (
+          <details className='mt-6 rounded-xl border border-surface-border bg-surface p-4'>
+            <summary className='cursor-pointer text-sm font-semibold text-white'>Propose a description amendment</summary>
+            <form onSubmit={submitDescriptionAmendment} className='mt-3 grid gap-3'>
+              <p className='text-xs text-gray-400'>
+                Titles are immutable. Description changes are append-only, versioned, and require admin approval before becoming public contract text.
+              </p>
+              {amendmentMessage && (
+                <div className='rounded-md bg-yes-soft p-3 text-sm text-green-200'>{amendmentMessage}</div>
+              )}
+              {amendmentError && (
+                <div className='rounded-md bg-no-soft p-3 text-sm text-red-200'>{amendmentError}</div>
+              )}
+              <textarea
+                value={amendmentBody}
+                onChange={(event) => setAmendmentBody(event.target.value)}
+                rows={5}
+                maxLength={2000}
+                placeholder='Append clarification using markdown-lite: bold, italic, inline code, links, lists, and blockquotes. Raw HTML is not allowed.'
+                className='rounded-lg border border-surface-border bg-gray-950 px-3 py-2 text-sm text-white focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
+                required
+              />
+              {amendmentBody && (
+                <div className='rounded-md border border-surface-border bg-gray-950 p-3'>
+                  <p className='mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-gray-400'>Preview</p>
+                  <MarkdownLite>{amendmentBody}</MarkdownLite>
+                </div>
+              )}
+              <input
+                type='text'
+                value={amendmentReason}
+                onChange={(event) => setAmendmentReason(event.target.value)}
+                maxLength={500}
+                placeholder='Optional submit reason for admin review'
+                className='rounded-lg border border-surface-border bg-gray-950 px-3 py-2 text-sm text-white focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
+              />
+              <button
+                type='submit'
+                disabled={submittingAmendment || !amendmentBody.trim()}
+                className='justify-self-start rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50'
+              >
+                {submittingAmendment ? 'Submitting...' : 'Submit Amendment for Review'}
+              </button>
+            </form>
+          </details>
         )}
-        {shouldShowTradeButtons && (
-          <div className="hidden md:block">
-            <BetButton onClick={toggleBetModal} className="text-xs px-4 py-2" />
-          </div>
+
+        <div className='mt-6 w-full'>
+          <ActivityTabs marketId={resolvedMarketId} market={safeMarket} refreshTrigger={refreshTrigger} />
+        </div>
+
+        {freshnessLabel && (
+          <p className='mt-2 text-xs text-gray-500'>
+            Display widgets generated at {freshnessLabel}. Trade confirmations remain authoritative.
+          </p>
         )}
+
+        {/* Spacer so content doesn't sit under the mobile CTA */}
+        {shouldShowTradeButtons && <div className='h-32 lg:hidden' />}
       </div>
 
-      <div className='mx-auto w-full mb-4'>
-        <ActivityTabs marketId={resolvedMarketId} market={safeMarket} refreshTrigger={refreshTrigger} />
-      </div>
-
-      {/* Mobile floating CTA */}
-      {shouldShowTradeButtons && (
-        <TradeCTA onClick={toggleBetModal} disabled={!token} />
-      )}
-
-      {/* Spacer so content doesn't sit under the CTA */}
-      <div className="h-32 md:hidden" />
-
-      {/* Shared Trade Modal */}
-      {showBetModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bet-modal relative bg-blue-900 p-6 rounded-lg text-white m-6 mx-auto" style={{ width: '350px' }}>
+      <aside className='hidden lg:block'>
+        <div className='sticky top-20 space-y-3 rounded-xl border border-surface-border bg-surface p-4'>
+          {shouldShowTradeButtons ? (
             <TradeTabs
               marketId={resolvedMarketId}
               market={safeMarket}
               token={token}
               onTransactionSuccess={handleTransactionSuccess}
+              currentProbability={currentProbability}
+              initialOutcome={initialOutcome}
             />
-            <button onClick={toggleBetModal} className="absolute top-0 right-0 mt-4 mr-4 text-gray-400 hover:text-white">
+          ) : tradeStatus()}
+          {resolveButton && <div className='flex justify-center border-t border-surface-border pt-3'>{resolveButton}</div>}
+        </div>
+      </aside>
+
+      {/* Mobile floating CTA */}
+      {shouldShowTradeButtons && (
+        <TradeCTA onClick={toggleBetModal} disabled={!token} hiddenFrom='lg' />
+      )}
+
+      {/* Mobile trade sheet */}
+      {showBetModal && (
+        <div className='fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center lg:hidden' onClick={toggleBetModal}>
+          <div
+            className='bet-modal relative w-full max-w-md rounded-t-2xl border border-surface-border bg-surface p-5 text-white sm:rounded-2xl'
+            onClick={(event) => event.stopPropagation()}
+            role='dialog'
+            aria-modal='true'
+            aria-label='Trade'
+          >
+            <TradeTabs
+              marketId={resolvedMarketId}
+              market={safeMarket}
+              token={token}
+              onTransactionSuccess={handleTransactionSuccess}
+              currentProbability={currentProbability}
+              initialOutcome={initialOutcome}
+            />
+            <button type='button' onClick={toggleBetModal} className='absolute right-4 top-4 text-gray-400 hover:text-white' aria-label='Close trade panel'>
               ✕
             </button>
           </div>

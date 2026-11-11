@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 
 // Base styles for all tabs
-const tabBaseStyle = "px-4 py-2 text-sm font-medium text-center cursor-pointer";
+const tabBaseStyle = "-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold text-center cursor-pointer transition-colors";
 // Styles for the non-selected tabs
-const tabInactiveStyle = "text-white bg-custom-gray-light border-transparent";
+const tabInactiveStyle = "text-gray-400 border-transparent hover:text-white";
 // Styles for the selected tab
-const tabActiveStyle = "text-white bg-primary-pink";
+const tabActiveStyle = "text-white border-white";
 
 const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab }) => {
     const [internalActiveTab, setInternalActiveTab] = useState(defaultTab || tabs[0].label);
@@ -38,11 +38,14 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab }) => {
     return (
         <div>
             {/* Mobile-responsive tab container with overflow handling */}
-            <div className="flex border-b-2 overflow-x-auto">
+            <div className="flex gap-1 overflow-x-auto border-b border-surface-border" role="tablist">
                 {tabs.map(tab => (
-                    <div
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={currentTab === tab.label}
                         key={tab.label}
-                        className={`${tabBaseStyle} ${currentTab === tab.label ? tabActiveStyle : tabInactiveStyle} flex-1 min-w-0`}
+                        className={`${tabBaseStyle} ${currentTab === tab.label ? tabActiveStyle : tabInactiveStyle} min-w-0`}
                         onClick={() => handleTabClick(tab.label)}
                     >
                         {/* Mobile-responsive text with truncation */}
@@ -54,10 +57,10 @@ const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab }) => {
                                 </span>
                             ) : null}
                         </span>
-                    </div>
+                    </button>
                 ))}
             </div>
-            <div className="p-4">
+            <div className="py-4">
                 {tabs.map(tab => (
                     currentTab === tab.label && <div key={tab.label}>{tab.content}</div>
                 ))}

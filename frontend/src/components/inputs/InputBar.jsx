@@ -12,7 +12,7 @@ const RegularInput = ({ value, onChange, placeholder, type = 'text', id, name, a
             autoComplete={autoComplete}
             required={required}
             aria-describedby={ariaDescribedBy}
-            className="w-full px-4 py-2 border-2 border-blue-500 rounded-md text-white bg-transparent focus:outline-none"
+            className="w-full px-4 py-2 border border-surface-border rounded-lg text-white bg-gray-900 placeholder-gray-500 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
         />
     );
 };
@@ -26,7 +26,7 @@ const NumberInput = ({ value, onChange, max, disabled }) => {
             onChange={onChange}
             max={max}
             disabled={disabled}
-            className="w-full px-4 py-2 border-2 border-blue-500 rounded-md text-white bg-transparent focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full px-4 py-2 border border-surface-border rounded-lg text-white bg-gray-900 placeholder-gray-500 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 disabled:opacity-50 disabled:cursor-not-allowed"
         />
     );
 };

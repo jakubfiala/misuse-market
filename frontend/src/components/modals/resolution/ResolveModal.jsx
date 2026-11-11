@@ -39,8 +39,8 @@ const ResolveModalButton = ({ marketId, token, market, onResolved }) => {
         <div>
             <ResolveButton onClick={toggleResolveModal} className="ml-6 w-10%" />
             {showResolveModal && (
-                <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center">
-                    <div className="resolve-modal relative bg-blue-900 p-6 rounded-lg text-white m-6 mx-auto" style={{ width: '350px' }}>
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center">
+                    <div className="resolve-modal relative bg-surface border border-surface-border p-6 rounded-lg text-white m-6 mx-auto" style={{ width: '350px' }}>
                         <h2 className="text-xl mb-4">Resolve Market</h2>
 
                         <div className="flex justify-center space-x-4 mb-4">

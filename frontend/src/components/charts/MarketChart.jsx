@@ -64,7 +64,10 @@ const MarketChart = ({
         type: 'stepArea',
         name: yesLabel,
         showInLegend: false, // Never show legend to prevent chart jumping
-        color: showInverseProbability ? '#054A29' : '#17a2b8', // Green when showing both, blue when single
+        color: showInverseProbability ? '#20b26c' : '#2f7cf6', // Green when showing both, blue when single
+        fillOpacity: 0.12,
+        lineThickness: 2,
+        markerSize: 0,
         dataPoints: generateDataPoints(data, false),
       },
     ];
@@ -74,7 +77,10 @@ const MarketChart = ({
         type: 'stepArea',
         name: noLabel,
         showInLegend: false, // Never show legend to prevent chart jumping
-        color: '#D00000', // Red color for NO (using your red-btn color)
+        color: '#e5484d',
+        fillOpacity: 0.12,
+        lineThickness: 2,
+        markerSize: 0,
         dataPoints: generateDataPoints(data, true),
       });
     }
@@ -87,16 +93,30 @@ const MarketChart = ({
     backgroundColor: 'transparent',
     zoomEnabled: !compact,
     axisX: {
-      valueFormatString: 'DD MMM YY HH:mm',
-      labelFontColor: compact ? 'transparent' : '#708090',
+      valueFormatString: 'DD MMM HH:mm',
+      labelFontColor: compact ? 'transparent' : '#8597aa',
+      labelFontSize: 11,
+      lineColor: '#2a3a4a',
+      tickColor: '#2a3a4a',
     },
     axisY: {
       includeZero: true,
       minimum: 0,
       maximum: 1,
-      labelFontColor: compact ? 'transparent' : '#708090',
-      suffix: '',
-      valueFormatString: '0.00',
+      labelFontColor: compact ? 'transparent' : '#8597aa',
+      labelFontSize: 11,
+      gridColor: '#2a3a4a',
+      gridDashType: 'dot',
+      lineThickness: 0,
+      tickLength: 0,
+      interval: 0.25,
+      valueFormatString: '#0%',
+    },
+    toolTip: {
+      backgroundColor: '#1f2c39',
+      fontColor: '#e8eef4',
+      borderColor: '#2a3a4a',
+      cornerRadius: 6,
     },
     data: generateChartData(),
   };
@@ -112,19 +132,18 @@ const MarketChart = ({
   }
 
   return (
-    <div className={`rounded-lg shadow ${compact ? 'p-0' : 'p-4'} ${className} overflow-hidden`}>
+    <div className={`${compact ? 'p-0' : 'py-2'} ${className} overflow-hidden`}>
       {showHeader && (
-        <div className="flex justify-between items-center mb-2">
-          <h3 className='text-lg font-medium'>{title}</h3>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3 className='text-sm font-semibold text-gray-400'>{title}</h3>
           <button
+            type="button"
             onClick={() => setShowInverseProbability(!showInverseProbability)}
-            className={`px-3 py-1 text-sm rounded-lg transition-colors duration-200 ${showInverseProbability
-              ? 'bg-red-btn hover:bg-red-btn-hover text-white'
-              : 'bg-custom-gray-light hover:bg-custom-gray-dark text-gray-300'}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors duration-200 ${showInverseProbability
+              ? 'bg-no-soft text-no hover:bg-no hover:text-white'
+              : 'bg-surface-raised text-gray-300 hover:bg-gray-700'}`}
           >
-            {showInverseProbability
-              ? `Show ${yesLabel} Probability`
-              : `Show ${noLabel} Probability`}
+            {showInverseProbability ? `Hide ${noLabel}` : `Compare ${noLabel}`}
           </button>
         </div>
       )}

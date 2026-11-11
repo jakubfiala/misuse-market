@@ -1,29 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-export default function TradeCTA({ onClick, disabled }) {
-  const [isSelected, setIsSelected] = useState(false);
-  const initialButtonStyle = "bg-custom-gray-light";
-  const selectedButtonStyle = "bg-neutral-btn";
-  const buttonBaseStyle = "w-full px-4 py-2 text-white border rounded focus:outline-none";
+const HIDDEN_FROM = { md: 'md:hidden', lg: 'lg:hidden' };
 
-  const handleClick = () => {
-    setIsSelected(!isSelected);
-    onClick && onClick();
-  };
-
+export default function TradeCTA({ onClick, disabled, hiddenFrom = 'md' }) {
   return (
     <div
-      className="md:hidden fixed inset-x-0 bottom-0 z-40 bg-primary-background/90 backdrop-blur p-3"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 80px)' }}
+      className={`${HIDDEN_FROM[hiddenFrom]} fixed inset-x-0 bottom-0 z-40 border-t border-surface-border bg-primary-background/95 backdrop-blur p-3`}
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 72px)' }}
       data-testid="mobile-trade-cta"
     >
       <button
         type="button"
-        onClick={handleClick}
+        onClick={onClick}
         disabled={disabled}
-        className={`${buttonBaseStyle} ${isSelected ? selectedButtonStyle : initialButtonStyle} min-w-32 text-xs sm:text-sm md:text-base disabled:opacity-50`}
+        className="w-full rounded-lg bg-accent py-3 text-base font-bold text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
       >
-        TRADE
+        Trade
       </button>
     </div>
   );

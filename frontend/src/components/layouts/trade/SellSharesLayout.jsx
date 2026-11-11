@@ -187,8 +187,8 @@ const SellSharesLayout = ({ marketId, market, token, onTransactionSuccess }) => 
     const sellUnavailableNotice = sharesNotice;
 
     return (
-        <div className="p-6 bg-blue-900 rounded-lg text-white">
-            <h2 className="text-xl mb-4">Shares Owned</h2>
+        <div className="text-white">
+            <h2 className="mb-3 text-sm font-semibold text-gray-400">Shares Owned</h2>
             {!hasOwnedShares ? (
                 <div className="text-center">
                     <p>{sellUnavailableNotice || 'No Shares Owned In This Market'}</p>
@@ -221,7 +221,7 @@ const SellSharesLayout = ({ marketId, market, token, onTransactionSuccess }) => 
                     <div className="border-t border-gray-200 my-2"></div>
                     <div className="flex items-center space-x-4 mb-4">
                         <div>
-                            <h2 className="text-xl">Sale Order</h2>
+                            <h2 className="text-sm font-semibold text-gray-400">Sale Order</h2>
                         </div>
                         <SaleInputAmount
                             value={sellAmount}

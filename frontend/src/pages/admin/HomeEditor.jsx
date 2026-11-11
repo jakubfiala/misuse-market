@@ -137,7 +137,7 @@ function HomeEditor() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:opacity-50 text-white px-6 py-2 rounded font-semibold transition-colors"
+              className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:opacity-50 text-white px-6 py-2 rounded font-semibold transition-colors"
             >
               {saving ? 'Saving...' : 'Save Changes'}
             </button>

@@ -3,19 +3,21 @@ import SiteTabs from './SiteTabs';
 import BuySharesLayout from '../layouts/trade/BuySharesLayout'
 import SellSharesLayout from '../layouts/trade/SellSharesLayout'
 
-const TradeTabs = ({ marketId, market, token, onTransactionSuccess }) => {
+const TradeTabs = ({ marketId, market, token, onTransactionSuccess, currentProbability, initialOutcome }) => {
     const tabsData = [
         {
-            label: 'Purchase Shares',
+            label: 'Buy',
             content: <BuySharesLayout
                         marketId={marketId}
                         market={market}
                         token={token}
                         onTransactionSuccess={onTransactionSuccess}
+                        currentProbability={currentProbability}
+                        initialOutcome={initialOutcome}
                     />
         },
         {
-            label: 'Sell Shares',
+            label: 'Sell',
             content: <SellSharesLayout
                         marketId={marketId}
                         market={market}

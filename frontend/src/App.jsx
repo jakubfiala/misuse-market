@@ -50,13 +50,11 @@ function App() {
     >
       <AuthProvider>
         <Router>
-          <div className='App bg-primary-background min-h-screen text-white flex flex-col md:flex-row'>
+          <div className='App bg-primary-background min-h-screen text-white flex flex-col'>
             <Sidebar />
-            <div className='flex flex-col flex-grow'>
-              <main className='flex-grow p-4 sm:p-6 overflow-y-auto'>
-                <AppRoutes />
-              </main>
-            </div>
+            <main className='mx-auto w-full max-w-7xl flex-grow px-4 pb-24 pt-5 sm:px-6 md:pb-10'>
+              <AppRoutes />
+            </main>
           </div>
         </Router>
       </AuthProvider>

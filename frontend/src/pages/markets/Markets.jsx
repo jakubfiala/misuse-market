@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import SiteTabs from '../../components/tabs/SiteTabs';
 import MarketsByStatusTable from '../../components/tables/MarketsByStatusTable';
 import GlobalSearchBar from '../../components/search/GlobalSearchBar';
@@ -79,24 +79,28 @@ const DiscoveryBadge = ({ children, tag }) => {
     );
 };
 
-const TopicNav = ({ topicPins = [] }) => {
+const pillClass = (active) => (
+    `rounded-full px-4 py-1.5 text-sm font-semibold no-underline transition-colors ${active
+        ? 'bg-white text-gray-950'
+        : 'bg-surface-raised text-gray-300 hover:bg-gray-700 hover:text-white'}`
+);
+
+const TopicNav = ({ topicPins = [], activeSlug = '' }) => {
     return (
-        <nav className="mb-5 overflow-x-auto border-b border-gray-800 pb-3" aria-label="Market topics">
+        <nav className="mb-4 overflow-x-auto pb-1" aria-label="Market topics">
             <div className="flex min-w-max items-center gap-2">
-                <Link
-                    to="/markets"
-                    className="rounded-full border border-sky-500/50 bg-sky-950/40 px-4 py-2 text-sm font-semibold text-sky-100 transition hover:border-sky-300/70 hover:bg-sky-900/50 hover:text-white"
-                >
-                    Markets
+                <Link to="/markets" className={pillClass(!activeSlug)} aria-current={!activeSlug ? 'page' : undefined}>
+                    All
                 </Link>
                 {topicPins.map((pin) => (
                     <Link
                         key={`topic-${pin.id || pin.targetPageSlug || pin.sortOrder}`}
                         to={pin.targetPageSlug ? `/markets/topic/${pin.targetPageSlug}` : '#'}
-                        className={`rounded-full border px-4 py-2 text-sm font-semibold transition hover:brightness-125 ${marketTagChipClassFor(pin.tag)}`}
+                        className={pillClass(activeSlug === pin.targetPageSlug)}
+                        aria-current={activeSlug === pin.targetPageSlug ? 'page' : undefined}
                         title={pin.tag?.description || pin.label || pin.targetPageSlug}
                     >
-                        {pin.label || slugTitle(pin.targetPageSlug) || 'Topic'}
+                        {pin.label || pin.tag?.displayName || slugTitle(pin.targetPageSlug) || 'Topic'}
                     </Link>
                 ))}
             </div>
@@ -443,9 +447,9 @@ const FeaturedMarketPins = ({ marketPins = [], discoverySlug = 'markets' }) => {
                     <Link
                         key={`market-${pin.id || marketId || pin.sortOrder}`}
                         to={marketId ? `/markets/${marketId}` : '#'}
-                        className="block w-full rounded-xl border border-gray-700 bg-gray-950/80 p-3 no-underline shadow-lg transition hover:border-sky-400/60 hover:bg-gray-900"
+                        className="block w-full rounded-xl border border-surface-border bg-surface p-4 no-underline transition-colors hover:border-gray-600 hover:bg-surface-raised"
                     >
-                        <h3 className="mb-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 text-white">
+                        <h3 className="mb-2 line-clamp-2 min-h-[2.5rem] text-base font-semibold leading-snug text-white">
                             {pinnedMarketTitle(details, pin, marketId)}
                         </h3>
                         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-400">
@@ -466,19 +470,21 @@ const FeaturedMarketPins = ({ marketPins = [], discoverySlug = 'markets' }) => {
     );
 };
 
-const DiscoveryPanel = ({ layout, persistentTopicPins = [], useLayoutTopicPins = true, discoverySlug = 'markets' }) => {
+const DiscoveryPanel = ({ layout, persistentTopicPins = [], useLayoutTopicPins = true, discoverySlug = 'markets', tagPins = [], activeSlug = '' }) => {
     const pins = sortBySortOrder(layout.pins || []);
-    const topicPins = persistentTopicPins.length > 0
+    const curatedTopicPins = persistentTopicPins.length > 0
         ? persistentTopicPins
         : (useLayoutTopicPins ? pins.filter((pin) => pin.pinType === 'discovery_page') : []);
+    // Without curated topics from the CMS, every active tag becomes a category pill.
+    const topicPins = curatedTopicPins.length > 0 ? curatedTopicPins : tagPins;
     const marketPins = pins.filter((pin) => pin.pinType === 'market');
     const hasTopicNav = topicPins.length > 0;
 
     if (!hasCuratedBlocks(layout) && !hasTopicNav) return null;
 
     return (
-        <div className="mb-6 mt-4 space-y-5 text-gray-200 sm:mt-5">
-            {hasTopicNav && <TopicNav topicPins={topicPins} />}
+        <div className="mb-2 space-y-4 text-gray-200">
+            {hasTopicNav && <TopicNav topicPins={topicPins} activeSlug={activeSlug} />}
 
             {layout.featuredMarketsEnabled && <FeaturedMarketPins marketPins={marketPins} discoverySlug={discoverySlug} />}
         </div>
@@ -487,6 +493,7 @@ const DiscoveryPanel = ({ layout, persistentTopicPins = [], useLayoutTopicPins =
 
 function Markets() {
     const { slug: topicSlugParam } = useParams();
+    const initialQuery = new URLSearchParams(useLocation().search).get('q') || '';
     const topicSlug = topicSlugParam || '';
     const isTopicPage = !!topicSlug;
     const discoverySlug = isTopicPage ? topicSlug : 'markets';
@@ -585,7 +592,10 @@ function Markets() {
     const tagScope = isTopicPage
         ? topicSlug
         : (discoveryLayout.searchScope === 'tag' ? discoveryLayout.primaryTagSlug : '');
-    const tagScopeLabel = marketTagsBySlug[tagScope]?.displayName || slugTitle(tagScope) || tagScope;
+    const tagPins = Object.values(marketTagsBySlug)
+        .filter((tag) => tag.isActive !== false)
+        .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0))
+        .map((tag) => ({ id: tag.id, targetPageSlug: tag.slug, label: tag.displayName, tag }));
 
     const handleSearchResults = (results) => {
         setSearchResults(results);
@@ -629,55 +639,32 @@ function Markets() {
 
     return (
         <div className='App'>
-            <div className='Center-content'>
-                <div className='Center-content-header'>
-                    {isTopicPage ? (
-                        <div className="mb-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(260px,420px)] md:items-start">
-                            <div>
-                                <h1 className='text-2xl font-semibold text-gray-300 mb-2'>{discoveryLayout.title || 'Markets'}</h1>
-                                {discoveryLayout.description && (
-                                    <p className="mb-3 max-w-3xl text-sm text-gray-400">{discoveryLayout.description}</p>
-                                )}
-                            </div>
-                            <div className="space-y-2 md:text-right">
-                                {tagScope && (
-                                    <div className="md:flex md:justify-end">
-                                        <DiscoveryBadge tag={marketTagsBySlug[tagScope]}>{tagScopeLabel}</DiscoveryBadge>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    ) : (
-                        <>
-                            <h1 className='text-2xl font-semibold text-gray-300 mb-2'>{discoveryLayout.title || 'Markets'}</h1>
-                            {discoveryLayout.description && (
-                                <p className="mb-3 max-w-3xl text-sm text-gray-400">{discoveryLayout.description}</p>
-                            )}
-                            {tagScope && (
-                                <div className="mb-6">
-                                    <DiscoveryBadge tag={marketTagsBySlug[tagScope]}>{tagScopeLabel}</DiscoveryBadge>
-                                </div>
-                            )}
-                        </>
+            <div>
+                <header className="mb-4">
+                    <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{discoveryLayout.title || 'Markets'}</h1>
+                    {discoveryLayout.description && (
+                        <p className="mt-1 max-w-3xl text-sm text-gray-400">{discoveryLayout.description}</p>
                     )}
-                </div>
-                <div className='Center-content-table'>
-                    <GlobalSearchBar 
+                </header>
+                <div>
+                    <DiscoveryPanel
+                        layout={discoveryLayout}
+                        persistentTopicPins={persistentTopicPins}
+                        useLayoutTopicPins={!isTopicPage}
+                        discoverySlug={discoverySlug}
+                        tagPins={tagPins}
+                        activeSlug={topicSlug}
+                    />
+                    <GlobalSearchBar
+                        key={initialQuery}
+                        initialQuery={initialQuery}
                         onSearchResults={handleSearchResults}
                         currentStatus={TAB_TO_STATUS[activeTab]}
                         isSearching={isSearching}
                         setIsSearching={setIsSearching}
                         tagSlug={tagScope}
                     />
-                    {!isSearching && (
-                        <DiscoveryPanel
-                            layout={discoveryLayout}
-                            persistentTopicPins={persistentTopicPins}
-                            useLayoutTopicPins={!isTopicPage}
-                            discoverySlug={discoverySlug}
-                        />
-                    )}
-                    
+
                     <SiteTabs 
                         tabs={tabsData} 
                         onTabChange={handleTabChange}
