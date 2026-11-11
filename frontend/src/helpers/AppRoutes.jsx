@@ -7,6 +7,7 @@ import Markets from '../pages/markets/Markets';
 import Create from '../pages/create/Create';
 import About from '../pages/about/About';
 import Stats from '../pages/stats/Stats';
+import Reports from '../pages/reports/Reports';
 import Home from '../pages/home/Home';
 import MarketDetails from '../pages/marketDetails/MarketDetails';
 import MarketGroupDetails from '../pages/marketGroupDetails/MarketGroupDetails';
@@ -86,6 +87,13 @@ const AppRoutes = () => {
           <Redirect to='/changepassword' />
         ) : (
           <User />
+        )}
+      </Route>
+      <Route exact path='/reports'>
+        {isLoggedIn && mustChangePassword ? (
+          <Redirect to='/changepassword' />
+        ) : (
+          <Reports />
         )}
       </Route>
       <Route exact path='/stats'>

@@ -155,6 +155,7 @@ const Sidebar = () => {
           </>
         )}
         {isActiveModerator && <TopLink to='/profile?tab=Markets'>My reviews</TopLink>}
+        <TopLink to='/reports'>Reports</TopLink>
         <TopLink to='/stats'>{isAdmin ? 'System stats' : 'Leaderboard'}</TopLink>
         <TopLink to='/about'>How it works</TopLink>
       </>
