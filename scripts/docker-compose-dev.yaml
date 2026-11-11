@@ -37,7 +37,7 @@ services:
     ports:
       - "${BACKEND_PORT}:8080"
     volumes:
-      - ../backend:/src                              # keep for live dev (air/nodemon etc.)
+      - ../backend:/src:z                            # keep for live dev (air/nodemon etc.)
       - socialpredict_uploads:/data/socialpredict/uploads
     networks:
       - socialpredict_dev_network
@@ -55,7 +55,7 @@ services:
     env_file:
       - ../.env
     volumes:
-      - ../frontend:/app
+      - ../frontend:/app:z
       - socialpredict_dev_node_modules:/app/node_modules
     ports:
       - "${FRONTEND_PORT}:5173"
