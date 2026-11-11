@@ -5,7 +5,7 @@ const tabBaseStyle = "-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm fo
 // Styles for the non-selected tabs
 const tabInactiveStyle = "text-gray-400 border-transparent hover:text-white";
 // Styles for the selected tab
-const tabActiveStyle = "text-white border-white";
+const tabActiveStyle = "text-white border-violet-400";
 
 const SiteTabs = ({ tabs, onTabChange, defaultTab, activeTab }) => {
     const [internalActiveTab, setInternalActiveTab] = useState(defaultTab || tabs[0].label);

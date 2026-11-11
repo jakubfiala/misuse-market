@@ -67,7 +67,7 @@ const HeaderSearch = ({ className = '', onSubmitted }) => {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder='Search markets'
-          className='w-full rounded-lg border border-surface-border bg-surface py-2 pl-9 pr-3 text-sm text-white placeholder-gray-500 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
+          className='w-full rounded-full border border-white/[0.08] bg-white/[0.04] py-2 pl-9 pr-4 text-sm text-white placeholder-gray-500 transition focus:border-violet-400/60 focus:bg-white/[0.07] focus:outline-none focus:ring-4 focus:ring-violet-500/20'
         />
       </div>
     </form>
@@ -192,7 +192,7 @@ const Sidebar = () => {
         {!isAdmin && !changePasswordNeeded && (
           <Link
             to='/profile'
-            className='hidden h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-accent to-violet-500 text-sm font-bold uppercase text-white sm:flex'
+            className='hidden h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-violet-500 to-fuchsia-500 text-sm font-bold uppercase text-white shadow-[0_0_18px_-4px_rgba(168,85,247,0.8)] sm:flex'
             aria-label='Profile'
             title={`@${username}`}
           >
@@ -212,11 +212,11 @@ const Sidebar = () => {
 
   return (
     <>
-      <header id='sidebar' className='sticky top-0 z-40 border-b border-surface-border bg-primary-background/95 backdrop-blur'>
+      <header id='sidebar' className='sticky top-0 z-40 border-b border-white/[0.06] bg-[#06060f]/55 backdrop-blur-xl backdrop-saturate-150'>
         <div className='mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6'>
           <Link to='/' className='flex shrink-0 items-center gap-2 text-white no-underline'>
             <span className='flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-sm font-black'>SP</span>
-            <span className='hidden text-lg font-bold tracking-tight sm:inline'>SocialPredict</span>
+            <span className='text-gradient hidden text-lg font-bold tracking-tight sm:inline'>SocialPredict</span>
           </Link>
 
           <HeaderSearch className='mx-2 hidden max-w-md flex-1 md:block' />
@@ -258,7 +258,7 @@ const Sidebar = () => {
       </header>
 
       <nav
-        className='fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-surface-border bg-primary-background/95 p-2 backdrop-blur md:hidden'
+        className='fixed bottom-0 left-0 right-0 z-50 flex items-center justify-around border-t border-white/[0.06] bg-[#06060f]/60 p-2 backdrop-blur-xl md:hidden'
         aria-label='Quick navigation'
       >
         <Link to='/' className='p-2 text-gray-400 hover:text-white' aria-label='Home'>

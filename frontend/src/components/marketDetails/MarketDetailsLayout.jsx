@@ -196,9 +196,9 @@ function MarketDetailsTable({
           </div>
         </header>
 
-        <section className='rounded-xl border border-surface-border bg-surface p-4'>
+        <section className='glow-card p-4'>
           <p className='flex items-baseline gap-2'>
-            <span className={`text-3xl font-bold tabular-nums ${chancePct >= 50 ? 'text-yes' : 'text-no'}`}>{chancePct}%</span>
+            <span className={`bg-gradient-to-r bg-clip-text text-4xl font-extrabold tabular-nums text-transparent ${chancePct >= 50 ? 'from-emerald-300 to-cyan-300' : 'from-rose-300 to-orange-300'}`}>{chancePct}%</span>
             <span className='text-sm font-semibold text-gray-400'>chance of {safeMarket.yesLabel || 'Yes'}</span>
           </p>
           <MarketChart
@@ -213,7 +213,7 @@ function MarketDetailsTable({
         </section>
 
         {(tradeStatus() || resolveButton) && (
-          <div className='mt-4 space-y-3 rounded-xl border border-surface-border bg-surface p-4 lg:hidden'>
+          <div className='mt-4 space-y-3 glow-card p-4 lg:hidden'>
             {tradeStatus()}
             {resolveButton && <div className='flex justify-center'>{resolveButton}</div>}
           </div>
@@ -275,7 +275,7 @@ function MarketDetailsTable({
         </section>
 
         {canProposeDescriptionAmendment && (
-          <details className='mt-6 rounded-xl border border-surface-border bg-surface p-4'>
+          <details className='mt-6 glow-card p-4'>
             <summary className='cursor-pointer text-sm font-semibold text-white'>Propose a description amendment</summary>
             <form onSubmit={submitDescriptionAmendment} className='mt-3 grid gap-3'>
               <p className='text-xs text-gray-400'>
@@ -336,7 +336,7 @@ function MarketDetailsTable({
       </div>
 
       <aside className='hidden lg:block'>
-        <div className='sticky top-20 space-y-3 rounded-xl border border-surface-border bg-surface p-4'>
+        <div className='glow-card sticky top-20 space-y-3 p-4 shadow-[0_24px_70px_-30px_rgba(139,92,246,0.7)]'>
           {shouldShowTradeButtons ? (
             <TradeTabs
               marketId={resolvedMarketId}
@@ -360,7 +360,7 @@ function MarketDetailsTable({
       {showBetModal && (
         <div className='fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center lg:hidden' onClick={toggleBetModal}>
           <div
-            className='bet-modal relative w-full max-w-md rounded-t-2xl border border-surface-border bg-surface p-5 text-white sm:rounded-2xl'
+            className='bet-modal glow-card relative w-full max-w-md rounded-b-none rounded-t-2xl bg-[#0c0c1d]/80 p-5 text-white sm:rounded-2xl'
             onClick={(event) => event.stopPropagation()}
             role='dialog'
             aria-modal='true'

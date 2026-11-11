@@ -7,36 +7,37 @@ export default {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       colors: {
-        // Navy-tinted gray scale: restyles every existing gray-* class at once.
+        // Indigo-tinted gray scale. 600-950 are translucent so panels and borders
+        // everywhere pick up the glowing page background (glassmorphism).
         gray: {
-          50: '#f5f8fb',
-          100: '#e8eef4',
-          200: '#cfd9e3',
-          300: '#acbccb',
-          400: '#8597aa',
-          500: '#627589',
-          600: '#435568',
-          700: '#2e3e4f',
-          800: '#1f2b38',
-          900: '#17212b',
-          950: '#0f171f',
+          50: '#f6f6fe',
+          100: '#ebebfa',
+          200: '#d4d5ee',
+          300: '#b0b2d6',
+          400: '#8b8db5',
+          500: '#686a92',
+          600: 'rgba(167, 139, 250, 0.18)',
+          700: 'rgba(148, 150, 255, 0.12)',
+          800: 'rgba(28, 28, 58, 0.62)',
+          900: 'rgba(16, 16, 36, 0.72)',
+          950: 'rgba(7, 7, 18, 0.8)',
         },
         'primary-background': {
-          DEFAULT: '#111a23',
+          DEFAULT: 'rgba(9, 9, 22, 0.55)',
         },
         surface: {
-          DEFAULT: '#18232e',
-          raised: '#1f2c39',
-          border: '#2a3a4a',
+          DEFAULT: 'rgba(22, 22, 48, 0.5)',
+          raised: 'rgba(60, 60, 110, 0.32)',
+          border: 'rgba(255, 255, 255, 0.07)',
         },
         accent: {
-          DEFAULT: '#2f7cf6',
-          hover: '#4a8ff8',
+          DEFAULT: '#8b5cf6',
+          hover: '#a78bfa',
         },
         yes: {
           DEFAULT: '#20b26c',
           hover: '#27c77a',
-          soft: 'rgba(32, 178, 108, 0.14)',
+          soft: 'rgba(16, 185, 129, 0.14)',
         },
         no: {
           DEFAULT: '#e5484d',
@@ -47,10 +48,10 @@ export default {
           DEFAULT: '#DBD4D3',
         },
         'custom-gray-light': {
-          DEFAULT: '#8597aa',
+          DEFAULT: '#8b8db5',
         },
         'custom-gray-dark': {
-          DEFAULT: '#1f2b38',
+          DEFAULT: 'rgba(28, 28, 58, 0.62)',
         },
         'beige': {
           DEFAULT: '#F9D3A5',
@@ -75,13 +76,13 @@ export default {
           active: '#FFC107',
         },
         'neutral-btn': {
-          DEFAULT: '#2f7cf6',
-          hover: '#4a8ff8',
-          active: '#2f7cf6',
+          DEFAULT: '#8b5cf6',
+          hover: '#a78bfa',
+          active: '#8b5cf6',
         },
-        // Legacy name kept for the ~100 existing usages; it is now the blue accent.
+        // Legacy name kept for the ~100 existing usages; it is now the violet accent.
         'primary-pink': {
-          DEFAULT: '#2f7cf6',
+          DEFAULT: '#8b5cf6',
         },
         'info-blue': {
           DEFAULT: '#17a2b8',

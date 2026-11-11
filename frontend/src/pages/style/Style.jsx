@@ -381,7 +381,7 @@ const Style = () => {
         </div>
       </div>
       
-      <table className='min-w-full divide-y divide-gray-200 bg-primary-background'>
+      <table className='min-w-full divide-y divide-white/5 bg-primary-background'>
         <thead className='bg-gray-50'>
           <tr>
             <th
@@ -404,7 +404,7 @@ const Style = () => {
             </th>
           </tr>
         </thead>
-        <tbody className='bg-primary-background divide-y divide-gray-200'>
+        <tbody className='bg-primary-background divide-y divide-white/5'>
           <tr>
             <td className='px-6 py-4 text-white'>
               <div className='flex items-center'>
@@ -694,7 +694,7 @@ const Style = () => {
           </tr>
         </tbody>
       </table>
-      <table className='min-w-full divide-y divide-gray-200 bg-primary-background'>
+      <table className='min-w-full divide-y divide-white/5 bg-primary-background'>
         <thead className='bg-gray-50'>
           <tr>
             <th
@@ -711,7 +711,7 @@ const Style = () => {
             </th>
           </tr>
         </thead>
-        <tbody className='bg-primary-background divide-y divide-gray-200'>
+        <tbody className='bg-primary-background divide-y divide-white/5'>
           <tr>
             <td className='px-6 py-4 text-sm text-gray-500'>MarketsTable</td>
             <td className='px-6 py-4 text-sm font-mono text-gray-500'>
@@ -850,7 +850,7 @@ const Style = () => {
       </div>
       
       <MarketsTable></MarketsTable>
-      <table className='min-w-full divide-y divide-gray-200 bg-primary-background'>
+      <table className='min-w-full divide-y divide-white/5 bg-primary-background'>
         <thead className='bg-gray-50'>
           <tr>
             <th
@@ -867,7 +867,7 @@ const Style = () => {
             </th>
           </tr>
         </thead>
-        <tbody className='bg-primary-background divide-y divide-gray-200'>
+        <tbody className='bg-primary-background divide-y divide-white/5'>
           <tr>
             <td className='px-6 py-4 text-sm text-gray-500'>
               MarketChartDetailsTable
@@ -883,7 +883,7 @@ const Style = () => {
       </table>
       <hr></hr>
       <p></p>
-      <table className='min-w-full divide-y divide-gray-200 bg-primary-background'>
+      <table className='min-w-full divide-y divide-white/5 bg-primary-background'>
         <thead className='bg-gray-50'>
           <tr>
             <th
@@ -900,7 +900,7 @@ const Style = () => {
             </th>
           </tr>
         </thead>
-        <tbody className='bg-primary-background divide-y divide-gray-200'>
+        <tbody className='bg-primary-background divide-y divide-white/5'>
           <tr>
             <td className='px-6 py-4 text-sm text-gray-500'>MarketChart</td>
             <td className='px-6 py-4 text-sm font-mono text-gray-500'>

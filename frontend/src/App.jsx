@@ -50,7 +50,7 @@ function App() {
     >
       <AuthProvider>
         <Router>
-          <div className='App bg-primary-background min-h-screen text-white flex flex-col'>
+          <div className='App min-h-screen text-white flex flex-col'>
             <Sidebar />
             <main className='mx-auto w-full max-w-7xl flex-grow px-4 pb-24 pt-5 sm:px-6 md:pb-10'>
               <AppRoutes />

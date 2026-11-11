@@ -52,7 +52,7 @@ const ResolveModalButton = ({ marketId, token, market, onResolved }) => {
                             </div>
                         </div>
 
-                        <div className="border-t border-gray-200 my-2"></div>
+                        <div className="border-t border-white/10 my-2"></div>
 
                         <div className="mt-4">
                             <ConfirmResolveButton onClick={handleConfirm} selectedResolution={selectedResolution} yesLabel={yesLabel} noLabel={noLabel} />

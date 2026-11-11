@@ -64,9 +64,9 @@ const MarketChart = ({
         type: 'stepArea',
         name: yesLabel,
         showInLegend: false, // Never show legend to prevent chart jumping
-        color: showInverseProbability ? '#20b26c' : '#2f7cf6', // Green when showing both, blue when single
-        fillOpacity: 0.12,
-        lineThickness: 2,
+        color: showInverseProbability ? '#10b981' : '#a78bfa', // Green when showing both, violet when single
+        fillOpacity: 0.18,
+        lineThickness: 2.5,
         markerSize: 0,
         dataPoints: generateDataPoints(data, false),
       },
@@ -77,9 +77,9 @@ const MarketChart = ({
         type: 'stepArea',
         name: noLabel,
         showInLegend: false, // Never show legend to prevent chart jumping
-        color: '#e5484d',
-        fillOpacity: 0.12,
-        lineThickness: 2,
+        color: '#f43f5e',
+        fillOpacity: 0.18,
+        lineThickness: 2.5,
         markerSize: 0,
         dataPoints: generateDataPoints(data, true),
       });
@@ -96,8 +96,8 @@ const MarketChart = ({
       valueFormatString: 'DD MMM HH:mm',
       labelFontColor: compact ? 'transparent' : '#8597aa',
       labelFontSize: 11,
-      lineColor: '#2a3a4a',
-      tickColor: '#2a3a4a',
+      lineColor: 'rgba(255,255,255,0.08)',
+      tickColor: 'rgba(255,255,255,0.08)',
     },
     axisY: {
       includeZero: true,
@@ -105,7 +105,7 @@ const MarketChart = ({
       maximum: 1,
       labelFontColor: compact ? 'transparent' : '#8597aa',
       labelFontSize: 11,
-      gridColor: '#2a3a4a',
+      gridColor: 'rgba(255,255,255,0.06)',
       gridDashType: 'dot',
       lineThickness: 0,
       tickLength: 0,
@@ -113,9 +113,9 @@ const MarketChart = ({
       valueFormatString: '#0%',
     },
     toolTip: {
-      backgroundColor: '#1f2c39',
-      fontColor: '#e8eef4',
-      borderColor: '#2a3a4a',
+      backgroundColor: '#14142b',
+      fontColor: '#ebebfa',
+      borderColor: '#8b5cf6',
       cornerRadius: 6,
     },
     data: generateChartData(),

@@ -81,8 +81,8 @@ const DiscoveryBadge = ({ children, tag }) => {
 
 const pillClass = (active) => (
     `rounded-full px-4 py-1.5 text-sm font-semibold no-underline transition-colors ${active
-        ? 'bg-white text-gray-950'
-        : 'bg-surface-raised text-gray-300 hover:bg-gray-700 hover:text-white'}`
+        ? 'bg-accent text-white'
+        : 'border border-white/[0.07] bg-white/[0.04] text-gray-300 backdrop-blur hover:border-violet-400/40 hover:text-white'}`
 );
 
 const TopicNav = ({ topicPins = [], activeSlug = '' }) => {
@@ -447,7 +447,7 @@ const FeaturedMarketPins = ({ marketPins = [], discoverySlug = 'markets' }) => {
                     <Link
                         key={`market-${pin.id || marketId || pin.sortOrder}`}
                         to={marketId ? `/markets/${marketId}` : '#'}
-                        className="block w-full rounded-xl border border-surface-border bg-surface p-4 no-underline transition-colors hover:border-gray-600 hover:bg-surface-raised"
+                        className="glow-card glow-card-hover block w-full p-4 no-underline"
                     >
                         <h3 className="mb-2 line-clamp-2 min-h-[2.5rem] text-base font-semibold leading-snug text-white">
                             {pinnedMarketTitle(details, pin, marketId)}
@@ -641,7 +641,7 @@ function Markets() {
         <div className='App'>
             <div>
                 <header className="mb-4">
-                    <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{discoveryLayout.title || 'Markets'}</h1>
+                    <h1 className="text-gradient text-3xl font-bold tracking-tight sm:text-4xl">{discoveryLayout.title || 'Markets'}</h1>
                     {discoveryLayout.description && (
                         <p className="mt-1 max-w-3xl text-sm text-gray-400">{discoveryLayout.description}</p>
                     )}

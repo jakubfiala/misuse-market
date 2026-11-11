@@ -56,7 +56,7 @@ const UserFinancialStatementsLayout = ({ username }) => {
             <h4 className={`text-lg font-semibold text-white mb-4 p-3 ${bgColor} rounded-t-lg`}>
                 {title}
             </h4>
-            <table className="w-full divide-y divide-gray-200 bg-primary-background rounded-b-lg overflow-hidden">
+            <table className="w-full divide-y divide-white/5 bg-primary-background rounded-b-lg overflow-hidden">
                 <thead className="bg-gray-50">
                     <tr>
                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -73,7 +73,7 @@ const UserFinancialStatementsLayout = ({ username }) => {
                         </th>
                     </tr>
                 </thead>
-                <tbody className="bg-primary-background divide-y divide-gray-200">
+                <tbody className="bg-primary-background divide-y divide-white/5">
                     {items.map((item, index) => (
                         <tr key={index} className="hover:bg-gray-700">
                             <td className="px-4 py-4 text-sm font-medium text-white">

@@ -218,7 +218,7 @@ const SellSharesLayout = ({ marketId, market, token, onTransactionSuccess }) => 
                             {sellUnavailableNotice}
                         </div>
                     )}
-                    <div className="border-t border-gray-200 my-2"></div>
+                    <div className="border-t border-white/10 my-2"></div>
                     <div className="flex items-center space-x-4 mb-4">
                         <div>
                             <h2 className="text-sm font-semibold text-gray-400">Sale Order</h2>
@@ -269,7 +269,7 @@ const SellSharesLayout = ({ marketId, market, token, onTransactionSuccess }) => 
 
             {showFeeSection && (
                 <>
-                <div className="border-t border-gray-200 my-2"></div>
+                <div className="border-t border-white/10 my-2"></div>
                 <div className="mb-4">
                     <p className="text-sm text-gray-300">
                         Trading Fee (Selling Share): {feeData.sellSharesFee}

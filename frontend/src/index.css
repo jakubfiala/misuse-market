@@ -3,11 +3,100 @@
 @tailwind utilities;
 
 body {
-  @apply bg-primary-background;
   @apply font-sans text-gray-100;
   margin: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background-color: #05050d;
+  /* Fixed aurora glows; translucent panels blur whatever sits behind them. */
+  background-image:
+    radial-gradient(55rem 38rem at 8% -8%, rgba(99, 102, 241, 0.32), transparent 62%),
+    radial-gradient(48rem 34rem at 96% 4%, rgba(217, 70, 239, 0.22), transparent 60%),
+    radial-gradient(60rem 36rem at 55% 112%, rgba(34, 211, 238, 0.16), transparent 62%);
+  background-attachment: fixed;
+}
+
+/* Faint tech grid that fades out towards the bottom of the viewport. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Theme-wide overrides of palette utilities, so every existing usage gets the look. */
+@layer utilities {
+  .bg-surface,
+  .bg-surface-raised {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+  .bg-accent,
+  .bg-neutral-btn,
+  .bg-primary-pink {
+    background-image: linear-gradient(120deg, #6366f1 0%, #8b5cf6 45%, #d946ef 100%);
+    box-shadow: 0 8px 28px -10px rgba(168, 85, 247, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .bg-yes,
+  .bg-green-btn {
+    background-image: linear-gradient(120deg, #10b981 0%, #14b8a6 60%, #22d3ee 100%);
+    box-shadow: 0 8px 26px -10px rgba(16, 185, 129, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .bg-no,
+  .bg-red-btn {
+    background-image: linear-gradient(120deg, #f43f5e 0%, #ef4444 55%, #f97316 100%);
+    box-shadow: 0 8px 26px -10px rgba(244, 63, 94, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  /* Gradients hide hover background-color changes; brighten instead. */
+  .hover\:bg-accent-hover:hover,
+  .hover\:bg-yes-hover:hover,
+  .hover\:bg-no-hover:hover,
+  .hover\:bg-yes:hover,
+  .hover\:bg-no:hover {
+    filter: brightness(1.12);
+  }
+  .text-gradient {
+    background-image: linear-gradient(100deg, #ffffff 10%, #c4b5fd 45%, #f0abfc 75%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@layer components {
+  /* Glass panel with a glowing gradient hairline border. */
+  .glow-card {
+    @apply relative rounded-xl bg-surface;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+  }
+  .glow-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgba(129, 140, 248, 0.55), rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0.03) 62%, rgba(232, 121, 249, 0.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.55;
+    transition: opacity 0.25s ease;
+  }
+  .glow-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 50px -18px rgba(139, 92, 246, 0.55), 0 0 0 1px rgba(167, 139, 250, 0.08);
+  }
+  .glow-card-hover:hover::before {
+    opacity: 1;
+  }
 }
 
 code {

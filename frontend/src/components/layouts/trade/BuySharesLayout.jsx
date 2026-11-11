@@ -146,7 +146,7 @@ const BuySharesLayout = ({ marketId, market, token, onTransactionSuccess, curren
                 type="button"
                 onClick={handleBetSubmission}
                 disabled={!canSubmit}
-                className={`mt-5 w-full rounded-lg py-3 text-base font-bold text-white transition-colors disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400 ${submitStyle}`}
+                className={`mt-5 w-full rounded-lg py-3 text-base font-bold text-white transition-colors disabled:cursor-not-allowed disabled:bg-none disabled:bg-white/[0.06] disabled:text-gray-400 disabled:shadow-none ${submitStyle}`}
             >
                 {isSubmitting
                     ? 'Placing trade…'

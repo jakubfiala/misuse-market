@@ -1389,7 +1389,7 @@ export default function GroupedMarketDetailsLayout({
               </p>
             </div>
             <div className='grid gap-4 md:grid-cols-[230px,minmax(0,1fr)]'>
-              <div className='rounded-lg border border-gray-200/30 bg-blue-950/25 p-3'>
+              <div className='rounded-lg border border-white/10 bg-blue-950/25 p-3'>
                 <h3 className='mb-3 text-sm font-semibold text-gray-200'>Answer</h3>
                 <div className='grid max-h-72 gap-2 overflow-y-auto pr-1 md:max-h-[520px]'>
                   {sortedAnswers.map((answer) => {
@@ -1418,7 +1418,7 @@ export default function GroupedMarketDetailsLayout({
                 </div>
               </div>
               <div className='min-w-0'>
-                <div className='mb-3 border-b border-gray-200 pb-3'>
+                <div className='mb-3 border-b border-white/10 pb-3'>
                   <p className='text-sm text-gray-300'>Selected Answer</p>
                   <p className='mt-1 text-lg text-white'>
                     {selectedTradeAnswer ? answerLabelFor(selectedTradeAnswer) : 'No answer selected'}
