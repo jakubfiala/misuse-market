@@ -70,7 +70,7 @@ function Home() {
         ) : (
           <section className='rounded-3xl border border-border-subtle bg-surface-1 p-6 sm:p-8'>
             <h1 className='page-title'>Forecast what happens next</h1>
-            <p className='mt-2 max-w-prose text-body text-fg-secondary'>Trade on the outcomes of real-world questions with play credits. Prices show what the crowd expects.</p>
+            <p className='mt-2 max-w-prose text-body text-fg-secondary'>Win big @ transmediale 2027</p>
             <Link to='/markets' className='btn btn-primary btn-lg mt-6'>Browse markets</Link>
           </section>
         )}
