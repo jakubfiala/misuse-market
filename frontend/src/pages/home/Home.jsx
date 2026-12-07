@@ -26,13 +26,13 @@ function Home() {
         <div className='pointer-events-none absolute left-1/2 top-16 -z-10 h-64 w-[40rem] max-w-full -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-600/40 via-fuchsia-500/30 to-cyan-400/30 blur-3xl' aria-hidden='true' />
         <span className='inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-200 backdrop-blur'>
           <span className='h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.8)]' />
-          Live markets · play money
+          Live
         </span>
         <h1 className='text-gradient mx-auto mt-5 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl'>
           Trade on what happens next.
         </h1>
         <p className='mx-auto mt-4 max-w-xl text-base text-gray-400 sm:text-lg'>
-          Collective forecasting for art, tech and everything in between. Buy Yes or No, and the crowd&apos;s odds update in real time.
+          Predict &amp; win big @ transmediale 2027
         </p>
         <div className='mt-7 flex flex-wrap justify-center gap-3'>
           <Link to='/markets' className='rounded-full bg-accent px-6 py-3 text-sm font-bold text-white no-underline transition hover:bg-accent-hover'>
