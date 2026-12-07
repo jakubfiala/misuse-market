@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -477,5 +478,41 @@ func assertServerFailureReason(t *testing.T, rec *httptest.ResponseRecorder, rea
 	}
 	if response.OK || response.Reason != string(reason) {
 		t.Fatalf("expected reason %q, got %+v", reason, response)
+	}
+}
+
+func TestServerCommentsArePublicToReadButRequireLoginToWrite(t *testing.T) {
+	t.Setenv("JWT_SIGNING_KEY", "test-secret-key")
+
+	db := modelstesting.NewFakeDB(t)
+	seedServerTestData(t, db)
+	handler := buildTestHandler(t, db)
+
+	for i, tc := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{http.MethodGet, "/v0/markets/1/comments", "", http.StatusOK},
+		{http.MethodGet, "/v0/markets/999/comments", "", http.StatusNotFound},
+		{http.MethodPost, "/v0/markets/1/comments", `{"body":"hi"}`, http.StatusUnauthorized},
+		{http.MethodPut, "/v0/comments/1/vote", `{"value":1}`, http.StatusUnauthorized},
+		{http.MethodGet, "/v0/admin/comments", "", http.StatusUnauthorized},
+		{http.MethodPatch, "/v0/comments/1", `{"body":"x"}`, http.StatusUnauthorized},
+		{http.MethodDelete, "/v0/comments/1", "", http.StatusUnauthorized},
+		{http.MethodGet, "/v0/notifications", "", http.StatusUnauthorized},
+		{http.MethodGet, "/v0/notifications/unread-count", "", http.StatusUnauthorized},
+		{http.MethodPost, "/v0/notifications/read-all", "", http.StatusUnauthorized},
+		{http.MethodPost, "/v0/notifications/1/read", "", http.StatusUnauthorized},
+	} {
+		t.Run(tc.method+" "+tc.path, func(t *testing.T) {
+			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+			// A distinct client per case keeps the shared rate limiter out of the way.
+			req.RemoteAddr = fmt.Sprintf("192.0.2.%d:1234", i+1)
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			if rec.Code != tc.want {
+				t.Fatalf("expected %d, got %d: %s", tc.want, rec.Code, rec.Body.String())
+			}
+		})
 	}
 }

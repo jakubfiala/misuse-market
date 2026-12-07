@@ -11,7 +11,7 @@ import type { MarketGroup } from '../../api/types';
 function MarketGroupDetails() {
   // Only mounted on /markets/group/:groupId, so the param is always present (v7 types it string | undefined).
   const { groupId } = useParams() as { groupId: string };
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   const groupQuery = useQuery(groupDataQuery(groupId));
   const groupData = groupQuery.data ?? null;
 
@@ -30,7 +30,7 @@ function MarketGroupDetails() {
 
   // The group page lives on a child market's URL; the query carries the answer and side picked on a card.
   if (targetMarketId) {
-    return <Navigate replace to={`/markets/${targetMarketId}${search}`} />;
+    return <Navigate replace to={`/markets/${targetMarketId}${search}${hash}`} />;
   }
 
   const status = String(group.lifecycleStatus || group.status || 'unknown');
@@ -48,7 +48,7 @@ function MarketGroupDetails() {
         <p className='text-body-sm text-fg-muted'>
           Created by{' '}
           <Link to={`/user/${group.creatorUsername}`} className='font-medium text-fg underline-offset-2 hover:underline'>
-            @{group.creatorUsername}
+            {groupData?.creator?.displayname || `@${group.creatorUsername}`}
           </Link>
           {group.proposalCost ? ` · ${group.proposalCost} credit proposal` : ''}
         </p>

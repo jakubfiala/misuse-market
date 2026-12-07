@@ -116,7 +116,7 @@ type RawMarketTag = Loose<MarketTag> & { ID?: number | null };
 type RawMarketGroupLink = Loose<MarketGroupLink> & { ID?: number | null };
 type RawDescriptionAmendment = Loose<MarketDescriptionAmendment> & { ID?: number | null; MarketID?: number | null };
 type RawMarket = Loose<PublicMarket & { status: string; updatedAt: string }> & { ID?: number | null };
-type RawCreator = Loose<Creator & { displayName: string }>;
+type RawCreator = Loose<Creator & { displayName: string }>; // backend sends `displayname`
 type RawMarketDetails = Loose<{
   market: unknown;
   creator: unknown;
@@ -320,7 +320,7 @@ const normalizeCreator = (raw: unknown, fallbackUsername: string | null | undefi
   return {
     username: creator.username ?? creator.Username ?? fallbackUsername ?? 'unknown',
     personalEmoji: creator.personalEmoji ?? creator.PersonalEmoji ?? DEFAULT_CREATOR_EMOJI,
-    displayName: creator.displayName ?? creator.DisplayName,
+    displayName: creator.displayName ?? creator.DisplayName ?? creator.displayname,
   };
 };
 

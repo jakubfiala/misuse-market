@@ -14,11 +14,13 @@ import { toast } from '../ui/Toast';
 import { InlineAlert } from '../trade/TradeFields';
 import GroupedAnswers from '../marketGroups/GroupedAnswers';
 import GroupedActivityTabs from '../marketGroups/GroupedActivity';
+import CommentsSection from '../comments/CommentsSection';
 import GroupedResolveDialog from '../marketGroups/GroupedResolveDialog';
 import { LoginToTrade, TradeBarShell } from './MarketTradeBar';
 import {
   ClosedTicket,
   DetailHeader,
+  PANEL,
   RelatedMarkets,
   TicketCard,
   useRelated,
@@ -236,6 +238,7 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
             isResolved={anyResolved}
             creator={creatorUsername}
             creatorEmoji={emojiFor(groupCreator)}
+            creatorDisplayName={groupCreator.displayname}
             steward={groupStewardUsername}
           />
 
@@ -284,6 +287,8 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
           <section aria-label='Activity'>
             <GroupedActivityTabs key={groupId} groupId={groupId} token={token} />
           </section>
+
+          <CommentsSection key={`comments-${groupId}`} type='group' targetId={groupId} className={`${PANEL} p-5 sm:p-6`} />
         </article>
 
         <aside ref={asideRef} aria-label='Trade and related markets' className='hidden space-y-5 lg:sticky lg:top-[5.75rem] lg:block'>

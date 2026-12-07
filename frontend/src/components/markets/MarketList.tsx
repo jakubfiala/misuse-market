@@ -72,7 +72,7 @@ export const MarketRow = ({ marketData }: { marketData: MarketRowData }) => {
   const traders = Number(marketData.numUsers) || 0;
   const meta = [
     <Link key='c' to={`/user/${creatorName}`} className='relative z-10 rounded-sm hover:text-fg hover:underline'>
-      @{creatorName}
+      {creator.displayname || `@${creatorName}`}
     </Link>,
     steward && steward !== creatorName && steward !== 'unknown' && (
       <Link key='s' to={`/user/${steward}`} className='relative z-10 rounded-sm hover:text-fg hover:underline'>

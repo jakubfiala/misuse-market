@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { unreadCountQuery } from '../../api/notificationsApi';
 import Icon from '../ui/Icon';
 import BrandMark from './BrandMark';
 import ThemeSwitcher from './ThemeSwitcher';
@@ -17,7 +19,7 @@ export const isActivePath = (item: Pick<NavItem, 'to' | 'exact'>, location: Pick
   return location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
 };
 
-const BAR_LINKS = new Set(['/markets', '/stats', '/about', '/polls', '/notifications']);
+const BAR_LINKS = new Set(['/markets', '/stats', '/polls', '/notifications']);
 
 const BalancePill = ({ username, className = '' }: { username: string | null | undefined; className?: string }) => {
   const { userCredit, loading } = useUserCredit(username);
@@ -212,8 +214,31 @@ const AccountMenu = () => {
   );
 };
 
+// Bell linking to /notifications, with the unread count as a badge.
+const NotificationBell = ({ username, token }: { username?: string | null; token?: string | null }) => {
+  const location = useLocation();
+  const { data } = useQuery(unreadCountQuery(username, token));
+  const count = data?.count || 0;
+  const active = location.pathname === '/notifications';
+  return (
+    <Link
+      to='/notifications'
+      aria-current={active ? 'page' : undefined}
+      aria-label={count > 0 ? `Notifications, ${count} unread` : 'Notifications'}
+      className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${active ? 'bg-surface-2 text-fg' : 'text-fg-secondary hover:bg-surface-2 hover:text-fg'}`}
+    >
+      <Icon name='bell' size={20} />
+      {count > 0 && (
+        <span className='absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-canvas bg-accent px-1 text-micro font-bold tabular text-on-accent' aria-hidden='true'>
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </Link>
+  );
+};
+
 const TopNav = () => {
-  const { primary, isLoggedIn, username, usertype, canCreateMarket, changePasswordNeeded } = useNavigation();
+  const { primary, isLoggedIn, username, token, usertype, canCreateMarket, changePasswordNeeded } = useNavigation();
   const location = useLocation();
   const links = primary.filter((item) => BAR_LINKS.has(item.to));
   const showBalance = isLoggedIn && usertype !== 'ADMIN' && !changePasswordNeeded;
@@ -247,6 +272,7 @@ const TopNav = () => {
             </Link>
           )}
           {!isLoggedIn && <LoginModalButton className='hidden h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-body-sm font-semibold text-on-accent hover:bg-accent-hover sm:inline-flex' />}
+          {isLoggedIn && !changePasswordNeeded && <NotificationBell username={username} token={token} />}
           <AccountMenu />
         </div>
       </div>

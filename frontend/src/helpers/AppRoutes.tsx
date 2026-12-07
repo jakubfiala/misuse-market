@@ -14,6 +14,7 @@ import User from '../pages/user/User';
 import Style from '../pages/style/Style';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import NotFound from '../pages/notfound/NotFound';
+import Notifications from '../pages/notifications/Notifications';
 import useFrontendConfig from '../hooks/useFrontendConfig';
 
 const AppRoutes = () => {
@@ -107,7 +108,15 @@ const AppRoutes = () => {
           <Navigate replace to='/' />
         )
       } />
-      <Route path='/notifications' element={<Navigate replace to='/' />} />
+      <Route path='/notifications' element={
+        !isLoggedIn ? (
+          <Navigate replace to='/' />
+        ) : mustChangePassword ? (
+          <Navigate replace to='/changepassword' />
+        ) : (
+          <Notifications />
+        )
+      } />
       <Route path='/profile' element={isRegularUser ? <Profile /> : <Navigate replace to='/' />} />
 
       {/* Admin Routes */}

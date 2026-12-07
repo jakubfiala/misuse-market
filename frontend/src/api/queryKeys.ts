@@ -23,6 +23,12 @@ export const queryKeys = {
   groupData: (id: Id | null | undefined): QueryKey => ['group', String(id), 'data'],
   groupActivity: (id: Id, resource: string, page: number): QueryKey => ['group', String(id), resource, page],
 
+  // The viewer is part of the key because each comment carries the viewer's own vote.
+  comments: (type: string, id: Id, viewer: Username): QueryKey => ['comments', type, String(id), viewer || ''],
+  adminComments: (hiddenOnly: boolean): QueryKey => ['comments', 'admin', hiddenOnly],
+  notifications: (username: Username): QueryKey => ['notifications', username || '', 'list'],
+  notificationsUnread: (username: Username): QueryKey => ['notifications', username || '', 'unread'],
+
   feeds: (): QueryKey => ['feed'],
   feed: (params: object): QueryKey => ['feed', 'pages', params],
   feedSearch: (params: object): QueryKey => ['feed', 'search', params],

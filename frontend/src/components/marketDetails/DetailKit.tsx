@@ -30,6 +30,7 @@ interface DetailHeaderProps {
   isResolved?: boolean;
   creator?: string;
   creatorEmoji?: string | null;
+  creatorDisplayName?: string | null;
   steward?: string | null;
 }
 
@@ -68,7 +69,7 @@ const ShareButton = ({ title }: { title: string }) => {
   );
 };
 
-export const DetailHeader = ({ topic, title, status, tags = [], volume, traders, closes, isOpen, isResolved, creator, creatorEmoji, steward }: DetailHeaderProps) => (
+export const DetailHeader = ({ topic, title, status, tags = [], volume, traders, closes, isOpen, isResolved, creator, creatorEmoji, creatorDisplayName, steward }: DetailHeaderProps) => (
   <header>
     <nav aria-label='Breadcrumb' className='mb-4'>
       <ol className='flex items-center gap-1.5 text-body-sm text-fg-muted'>
@@ -109,7 +110,7 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
         <div className='mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-body-sm text-fg-muted'>
           <Link to={`/user/${creator}`} className='inline-flex min-h-6 items-center gap-2 rounded-sm hover:text-fg'>
             <Avatar emoji={creatorEmoji} name={creator} size={22} />
-            <span>@{creator}</span>
+            <span>{creatorDisplayName || `@${creator}`}</span>
           </Link>
           <StewardTag username={steward} creatorUsername={creator} />
         </div>

@@ -24,8 +24,12 @@ import (
 	cmsreportinghttp "socialpredict/handlers/cms/reportingvisibility/http"
 	"socialpredict/handlers/cms/socialshare"
 	cmssocialhttp "socialpredict/handlers/cms/socialshare/http"
+	"socialpredict/handlers/comments"
+	commentshttp "socialpredict/handlers/comments/http"
 	marketshandlers "socialpredict/handlers/markets"
 	metricshandlers "socialpredict/handlers/metrics"
+	"socialpredict/handlers/notifications"
+	notificationshttp "socialpredict/handlers/notifications/http"
 	positionshandlers "socialpredict/handlers/positions"
 	setuphandlers "socialpredict/handlers/setup"
 	statshandlers "socialpredict/handlers/stats"
@@ -441,6 +445,11 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 		return fallback
 	}
 
+	notificationsSvc := notifications.NewService(db)
+	marketsHandler.SetResolutionNotifier(notificationsSvc)
+	notificationsHandler := notificationshttp.NewHandler(notificationsSvc, authService)
+	commentsHandler := commentshttp.NewHandler(comments.NewService(db, notificationsSvc), authService)
+
 	// Markets routes - using new Handler instance
 	router.Handle("/markets/{id:[0-9]+}", securityMiddleware(marketshandlers.MarketShareShellHandler(marketsService, shareMetadataConfig(securityConfig.Share), socialShareConfigProvider))).Methods("GET")
 	router.Handle("/v0/markets", securityMiddleware(http.HandlerFunc(marketsHandler.ListMarkets))).Methods("GET")
@@ -487,6 +496,13 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/markets/{id}", securityMiddleware(http.HandlerFunc(marketsHandler.GetDetails))).Methods("GET")
 	router.Handle("/v0/markets/{id}/resolve", securityMiddleware(http.HandlerFunc(marketsHandler.ResolveMarket))).Methods("POST")
 	router.Handle("/v0/markets/{id}/description-amendments", privateActionMiddleware(http.HandlerFunc(marketsHandler.ProposeDescriptionAmendment))).Methods("POST")
+	router.Handle("/v0/markets/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForMarket))).Methods("GET")
+	router.Handle("/v0/markets/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForMarket))).Methods("POST")
+	router.Handle("/v0/market-groups/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForGroup))).Methods("GET")
+	router.Handle("/v0/market-groups/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForGroup))).Methods("POST")
+	router.Handle("/v0/comments/{commentId}/vote", privateActionMiddleware(http.HandlerFunc(commentsHandler.Vote))).Methods("PUT")
+	router.Handle("/v0/comments/{commentId}", privateActionMiddleware(http.HandlerFunc(commentsHandler.Edit))).Methods("PATCH")
+	router.Handle("/v0/comments/{commentId}", privateActionMiddleware(http.HandlerFunc(commentsHandler.Delete))).Methods("DELETE")
 	router.Handle("/v0/markets/{id}/leaderboard", securityMiddleware(http.HandlerFunc(marketsHandler.MarketLeaderboard))).Methods("GET")
 	router.Handle("/v0/markets/{id}/projection", securityMiddleware(http.HandlerFunc(marketsHandler.ProjectProbability))).Methods("GET")
 	router.Handle("/v0/market-tags", securityMiddleware(marketshandlers.ListMarketTagsHandler(marketsService))).Methods("GET")
@@ -507,6 +523,10 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/users/{username}/owned-markets", securityMiddleware(marketshandlers.ListUserOwnedMarketsHandler(marketsService, authService))).Methods("GET")
 
 	// handle private user stuff, display sensitive profile information to customize
+	router.Handle("/v0/notifications", securityMiddleware(http.HandlerFunc(notificationsHandler.List))).Methods("GET")
+	router.Handle("/v0/notifications/unread-count", securityMiddleware(http.HandlerFunc(notificationsHandler.UnreadCount))).Methods("GET")
+	router.Handle("/v0/notifications/read-all", securityMiddleware(http.HandlerFunc(notificationsHandler.MarkAllRead))).Methods("POST")
+	router.Handle("/v0/notifications/{id}/read", securityMiddleware(http.HandlerFunc(notificationsHandler.MarkRead))).Methods("POST")
 	router.Handle("/v0/privateprofile", securityMiddleware(privateuser.GetPrivateProfileHandler(usersService))).Methods("GET")
 	router.Handle("/v0/profile/markets", securityMiddleware(marketshandlers.ListMyLifecycleMarketsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/profile/market-description-amendments", securityMiddleware(http.HandlerFunc(marketsHandler.ListMyDescriptionAmendments))).Methods("GET")
@@ -545,6 +565,8 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/admin/market-description-amendments/{id}", securityMiddleware(adminhandlers.ReviewMarketDescriptionAmendmentHandler(marketsService, authService))).Methods("PATCH")
 	router.Handle("/v0/admin/market-group-answer-additions", securityMiddleware(adminhandlers.ListMarketGroupAnswerAdditionsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/admin/market-group-answer-additions/{id}", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_group_answer_added", adminhandlers.ReviewMarketGroupAnswerAdditionHandler(marketsService, authService)))).Methods("PATCH")
+	router.Handle("/v0/admin/comments", securityMiddleware(http.HandlerFunc(commentsHandler.AdminList))).Methods("GET")
+	router.Handle("/v0/admin/comments/{commentId}", securityMiddleware(http.HandlerFunc(commentsHandler.AdminModerate))).Methods("PATCH")
 	router.Handle("/v0/admin/market-tags", securityMiddleware(adminhandlers.ListAdminMarketTagsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/admin/market-tags", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.CreateAdminMarketTagHandler(marketsService, authService)))).Methods("POST")
 	router.Handle("/v0/admin/market-tags/{slug}", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.UpdateAdminMarketTagHandler(marketsService, authService)))).Methods("PATCH")

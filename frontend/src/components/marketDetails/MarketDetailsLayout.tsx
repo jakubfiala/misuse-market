@@ -11,6 +11,7 @@ import { creatorEmoji } from '../markets/MarketList';
 import GroupedMarketDetailsLayout from './GroupedMarketDetailsLayout';
 import MarketAbout from './MarketAbout';
 import { MarketTradeBar, TradeSheet } from './MarketTradeBar';
+import CommentsSection from '../comments/CommentsSection';
 import { ClosedTicket, DetailHeader, PANEL, RelatedMarkets, TicketCard, useRelated, useTradeIntent } from './DetailKit';
 import { CoinAmount, statusFor } from '../ui/Market';
 import { PointChange, changeOver, historyFromDetails, pct } from '../markets/MarketKit';
@@ -143,6 +144,7 @@ function MarketDetailsTable({
             isResolved={safeMarket.isResolved}
             creator={creatorUsername}
             creatorEmoji={creatorEmoji(safeCreator)}
+            creatorDisplayName={safeCreator.displayName}
             steward={stewardUsername}
           />
 
@@ -186,6 +188,8 @@ function MarketDetailsTable({
           <section aria-label='Activity'>
             <ActivityTabs key={marketId} marketId={marketId} market={safeMarket} />
           </section>
+
+          <CommentsSection key={`comments-${marketId}`} type='market' targetId={marketId} className={`${PANEL} p-5 sm:p-6`} />
 
           {freshnessAt && !Number.isNaN(freshnessAt.getTime()) && (
             <p className='text-caption text-fg-muted'>

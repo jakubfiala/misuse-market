@@ -94,7 +94,7 @@ func (h *Handler) CreateMarketGroup(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		response := dto.MarketGroupDetailsResponse{
 			Group:   marketGroupToResponse(group),
-			Creator: &dto.CreatorResponse{Username: user.Username},
+			Creator: &dto.CreatorResponse{Username: user.Username, DisplayName: user.DisplayName, PersonalEmoji: user.PersonalEmoji},
 			Answers: []dto.MarketGroupAnswerResponse{},
 		}
 		_ = writeJSON(w, http.StatusCreated, response)
@@ -182,6 +182,11 @@ func (h *Handler) ResolveMarketGroup(w http.ResponseWriter, r *http.Request) {
 			if err := h.invalidator.InvalidateAfterMarketTransaction(r.Context(), user.Username, member.MarketID, "market_group_resolved"); err != nil {
 				logger.LogError("ResolveMarketGroup", "InvalidateReadModels", err)
 			}
+		}
+	}
+	if h.notifier != nil && group != nil {
+		if err := h.notifier.NotifyMarketGroupResolved(group.ID, user.Username); err != nil {
+			logger.LogError("ResolveMarketGroup", "NotifyBettors", err)
 		}
 	}
 

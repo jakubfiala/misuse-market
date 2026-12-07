@@ -15,7 +15,7 @@ const MarketDetails = () => {
       ? `${details.market.questionTitle} | MisuseMarket`
       : 'MisuseMarket',
     description: details
-      ? `${Math.round(currentProbability * 100)}% probability · created by ${details.creator?.username || details.market.creatorUsername}`
+      ? `${Math.round(currentProbability * 100)}% probability · created by ${details.creator?.displayName || details.creator?.username || details.market.creatorUsername}`
       : undefined,
     url: details?.market?.id ? `${DOMAIN_URL}/markets/${details.market.id}` : undefined,
   });

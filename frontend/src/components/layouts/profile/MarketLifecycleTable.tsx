@@ -4,6 +4,7 @@ import MarketTagChips from '../../markets/MarketTagChips';
 import { CHIP_CLASS } from '../../ui/Market';
 import type { ReactNode } from 'react';
 import type { AdminMarketTag, LifecycleMarket, MarketGroupLink, MarketGroupReviewLink, MarketStewardshipAudit } from '../../../api/types';
+import CreatorName from '../../markets/CreatorName';
 
 // Admin and profile rows carry the short review link; owned-markets rows carry the full group link with its audit fields.
 type LifecycleGroup = MarketGroupReviewLink & Partial<MarketGroupLink>;
@@ -234,7 +235,7 @@ const MarketLifecycleTable = ({ markets = [], emptyMessage, showCreator = false,
                 {people.map(([label, name]) => (
                   <div key={label} className='min-w-0'>
                     <dt className='text-fg-muted'>{label}</dt>
-                    <dd className='truncate font-medium text-fg'>{name ? `@${name}` : 'n/a'}</dd>
+                    <dd className='truncate font-medium text-fg'>{label === 'Creator' ? <CreatorName username={name} /> : name ? `@${name}` : 'n/a'}</dd>
                   </div>
                 ))}
                 <div>

@@ -38,6 +38,13 @@ type Handler struct {
 	auth            authsvc.Authenticator
 	securityService *security.SecurityService
 	invalidator     readModelInvalidator
+	notifier        resolutionNotifier
+}
+
+// resolutionNotifier tells bettors that a market or market group they bet on resolved.
+type resolutionNotifier interface {
+	NotifyMarketResolved(marketID int64, resolver string) error
+	NotifyMarketGroupResolved(groupID int64, resolver string) error
 }
 
 type readModelInvalidator interface {
@@ -62,6 +69,11 @@ func NewHandler(service Service, auth authsvc.Authenticator, securityService *se
 // invalidation without making it part of the market transaction service.
 func (h *Handler) SetReadModelInvalidator(invalidator readModelInvalidator) {
 	h.invalidator = invalidator
+}
+
+// SetResolutionNotifier wires optional resolution notifications; failures are logged, never returned.
+func (h *Handler) SetResolutionNotifier(notifier resolutionNotifier) {
+	h.notifier = notifier
 }
 
 // CreateMarket handles POST /markets
@@ -341,6 +353,11 @@ func (h *Handler) ResolveMarket(w http.ResponseWriter, r *http.Request) {
 	if h.invalidator != nil {
 		if err := h.invalidator.InvalidateAfterMarketTransaction(r.Context(), user.Username, id, "market_resolved"); err != nil {
 			logger.LogError("ResolveMarket", "InvalidateReadModels", err)
+		}
+	}
+	if h.notifier != nil {
+		if err := h.notifier.NotifyMarketResolved(id, user.Username); err != nil {
+			logger.LogError("ResolveMarket", "NotifyBettors", err)
 		}
 	}
 }
