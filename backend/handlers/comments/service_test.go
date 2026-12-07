@@ -105,3 +105,48 @@ func TestCommentThreadVotesAndModeration(t *testing.T) {
 		t.Fatalf("edit deleted: got %v", err)
 	}
 }
+
+func TestCountVisibleForCards(t *testing.T) {
+	db := modelstesting.NewFakeDB(t)
+	alice := modelstesting.GenerateUser("alice", 0)
+	m1, m2 := modelstesting.GenerateMarket(1, "alice"), modelstesting.GenerateMarket(2, "alice")
+	group := models.MarketGroup{ID: 1, QuestionTitle: "Group with the same id as market 1", Description: "d", CreatorUsername: "alice"}
+	for _, row := range []any{&alice, &m1, &m2, &group} {
+		if err := db.Create(row).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	svc := NewService(db, nil)
+	post := func(targetType string, id int64) *Comment {
+		c, err := svc.Create(targetType, id, nil, "alice", "x")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	post(models.CommentTargetMarket, 1)
+	post(models.CommentTargetMarket, 1)
+	hidden := post(models.CommentTargetMarket, 1)
+	deleted := post(models.CommentTargetMarket, 1)
+	post(models.CommentTargetGroup, 1)
+	if _, err := svc.SetHidden(hidden.ID, true, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Delete(deleted.ID, "alice"); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := svc.CountVisible([]int64{1, 2}, []int64{1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Markets[1] != 2 || got.Groups[1] != 1 || len(got.Markets) != 1 {
+		t.Fatalf("counts: %+v", got)
+	}
+	if only, _ := svc.CountVisible(nil, []int64{1}); len(only.Markets) != 0 || only.Groups[1] != 1 {
+		t.Fatalf("groups only: %+v", only)
+	}
+	if _, err := svc.CountVisible(make([]int64, MaxCountTargets+1), nil); !errors.Is(err, ErrTooManyTargets) {
+		t.Fatalf("cap: got %v", err)
+	}
+}

@@ -13,7 +13,7 @@ import Icon from '../ui/Icon';
 import { toast } from '../ui/Toast';
 
 const MAX_LENGTH = 2000;
-// Deeper replies stop indenting so long threads stay readable on phones.
+// Deeper replies indent less so long threads stay readable on phones.
 const MAX_INDENT = 4;
 
 type Ctx = {
@@ -23,6 +23,9 @@ type Ctx = {
   isLoggedIn: boolean;
   viewer: string | null | undefined;
   queryKey: readonly unknown[];
+  isExpanded: (id: number) => boolean;
+  expand: (id: number) => void;
+  collapse: (id: number) => void;
 };
 
 const replaceComment = (prev: MarketComment[] | undefined, updated: MarketComment) => (prev || []).map((c) => (c.id === updated.id ? updated : c));
@@ -36,7 +39,39 @@ export const buildThreads = (comments: MarketComment[]) => {
     children.set(parent, [...(children.get(parent) || []), c]);
   }
   const roots = [...(children.get(null) || [])].sort((a, b) => b.score - a.score || b.id - a.id);
-  return { roots, childrenOf: (id: number) => children.get(id) || [] };
+  const childrenOf = (id: number) => children.get(id) || [];
+  const counts = new Map<number, number>();
+  // Every reply below a comment, at any depth: what a collapsed thread shows.
+  const replyCount = (id: number): number => {
+    if (!counts.has(id)) counts.set(id, childrenOf(id).reduce((sum, c) => sum + 1 + replyCount(c.id), 0));
+    return counts.get(id)!;
+  };
+  return { roots, childrenOf, replyCount };
+};
+
+// Threads start collapsed. Expanding opens the comment and its direct replies, so exactly
+// two levels appear, forgetting what was open further down; collapsing closes only the one comment.
+export const expandThread = (expanded: Set<number>, id: number, childrenOf: (id: number) => MarketComment[]) => {
+  const next = new Set(expanded);
+  const forget = (parent: number) => childrenOf(parent).forEach((c) => { next.delete(c.id); forget(c.id); });
+  forget(id);
+  next.add(id);
+  childrenOf(id).forEach((c) => next.add(c.id));
+  return next;
+};
+
+export const collapseThread = (expanded: Set<number>, id: number) => {
+  const next = new Set(expanded);
+  next.delete(id);
+  return next;
+};
+
+// The comments above one, nearest first; opening them reveals it.
+export const ancestorsOf = (comments: MarketComment[], id: number) => {
+  const parents = new Map(comments.map((c) => [c.id, c.parentId]));
+  const chain: number[] = [];
+  for (let p = parents.get(id); p != null && !chain.includes(p); p = parents.get(p)) chain.push(p);
+  return chain;
 };
 
 type ComposerProps = { ctx: Ctx; parentId?: number | null; editing?: MarketComment; onDone?: () => void; autoFocus?: boolean };
@@ -134,11 +169,16 @@ const VoteButtons = ({ ctx, comment }: { ctx: Ctx; comment: MarketComment }) => 
   );
 };
 
-const CommentItem = ({ ctx, comment, childrenOf, depth }: { ctx: Ctx; comment: MarketComment; childrenOf: (id: number) => MarketComment[]; depth: number }) => {
+type Threads = ReturnType<typeof buildThreads>;
+
+const CommentItem = ({ ctx, comment, threads, depth }: { ctx: Ctx; comment: MarketComment; threads: Threads; depth: number }) => {
   const queryClient = useQueryClient();
   const [replying, setReplying] = useState(false);
   const [editing, setEditing] = useState(false);
-  const replies = childrenOf(comment.id);
+  const replies = threads.childrenOf(comment.id);
+  const total = threads.replyCount(comment.id);
+  const open = ctx.isExpanded(comment.id);
+  const repliesLabel = `${total} ${total === 1 ? 'reply' : 'replies'}`;
   const name = comment.displayName || comment.username;
   const removed = comment.hidden || comment.deleted;
   const isOwn = Boolean(ctx.isLoggedIn && ctx.viewer && ctx.viewer === comment.username && !removed);
@@ -201,13 +241,47 @@ const CommentItem = ({ ctx, comment, childrenOf, depth }: { ctx: Ctx; comment: M
           </>
         )}
       </article>
-      {replying && <Composer ctx={ctx} parentId={comment.id} onDone={() => setReplying(false)} autoFocus />}
-      {replies.length > 0 && (
-        <ul className={`space-y-4 ${depth < MAX_INDENT ? 'border-l border-border-subtle pl-4 sm:pl-5' : ''}`}>
-          {replies.map((reply) => (
-            <CommentItem key={reply.id} ctx={ctx} comment={reply} childrenOf={childrenOf} depth={depth + 1} />
-          ))}
-        </ul>
+      {replying && (
+        <Composer
+          ctx={ctx}
+          parentId={comment.id}
+          autoFocus
+          onDone={() => {
+            setReplying(false);
+            if (!open) ctx.expand(comment.id); // show the reply just posted
+          }}
+        />
+      )}
+      {replies.length > 0 && !open && (
+        <button
+          type='button'
+          className='-ml-2 inline-flex items-center gap-1 rounded-full px-2 py-1 text-caption font-semibold text-accent hover:bg-accent-subtle'
+          aria-expanded={false}
+          onClick={() => ctx.expand(comment.id)}
+        >
+          <Icon name='chevron' size={14} strokeWidth={2.25} />
+          {repliesLabel}
+        </button>
+      )}
+      {replies.length > 0 && open && (
+        <div className={`relative ${depth < MAX_INDENT ? 'pl-5 sm:pl-6' : 'pl-3'}`}>
+          {/* The thread line: a wide hit area around a 1px rule, like Reddit's. */}
+          <button
+            type='button'
+            className='group absolute inset-y-0 left-0 flex w-4 justify-center'
+            aria-expanded
+            aria-label={`Hide ${repliesLabel}`}
+            title={`Hide ${repliesLabel}`}
+            onClick={() => ctx.collapse(comment.id)}
+          >
+            <span className='h-full w-px bg-border-subtle transition-colors group-hover:w-0.5 group-hover:bg-accent group-focus-visible:w-0.5 group-focus-visible:bg-accent' />
+          </button>
+          <ul className='space-y-4'>
+            {replies.map((reply) => (
+              <CommentItem key={reply.id} ctx={ctx} comment={reply} threads={threads} depth={depth + 1} />
+            ))}
+          </ul>
+        </div>
       )}
     </li>
   );
@@ -222,15 +296,32 @@ const CommentsSection = ({ type, targetId, className = '' }: { type: CommentTarg
   });
   const comments = query.data;
   const threads = useMemo(() => buildThreads(comments || []), [comments]);
-  const ctx: Ctx = { type, targetId, token, isLoggedIn: Boolean(isLoggedIn && token), viewer: username, queryKey };
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
+  const ctx: Ctx = {
+    type, targetId, token, isLoggedIn: Boolean(isLoggedIn && token), viewer: username, queryKey,
+    isExpanded: (id) => expanded.has(id),
+    expand: (id) => setExpanded((prev) => expandThread(prev, id, threads.childrenOf)),
+    collapse: (id) => setExpanded((prev) => collapseThread(prev, id)),
+  };
   const count = (comments || []).filter((c) => !c.hidden && !c.deleted).length;
 
-  // Notification links point at #comment-<id>; the target only exists once comments have loaded.
+  // Notification links point at #comment-<id>, which may sit inside collapsed threads:
+  // open its ancestors first, then scroll once that render has committed.
   const { hash } = useLocation();
   const loaded = Boolean(comments);
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
   useEffect(() => {
-    if (loaded && hash.startsWith('#comment-')) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
-  }, [loaded, hash]);
+    if (!comments || !hash.startsWith('#comment-')) return;
+    const ancestors = ancestorsOf(comments, Number(hash.slice('#comment-'.length)));
+    setExpanded((prev) => new Set([...prev, ...ancestors]));
+    setScrollTarget(hash.slice(1));
+    // Only on arrival or a new hash, not on every comments refetch.
+  }, [loaded, hash]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!scrollTarget) return;
+    document.getElementById(scrollTarget)?.scrollIntoView({ block: 'center' });
+    setScrollTarget(null);
+  }, [scrollTarget]);
 
   return (
     <section aria-labelledby='comments-heading' className={`space-y-5 ${className}`}>
@@ -247,7 +338,7 @@ const CommentsSection = ({ type, targetId, className = '' }: { type: CommentTarg
       ) : (
         <ul className='space-y-6'>
           {threads.roots.map((c) => (
-            <CommentItem key={c.id} ctx={ctx} comment={c} childrenOf={threads.childrenOf} depth={1} />
+            <CommentItem key={c.id} ctx={ctx} comment={c} threads={threads} depth={1} />
           ))}
         </ul>
       )}

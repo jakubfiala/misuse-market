@@ -101,6 +101,9 @@ const Slide = ({ card }: { card: MarketCard }) => {
         <dl className='flex gap-6 pt-6 text-caption'>
           <div><dt className='text-fg-muted'>Volume</dt><dd className='mt-0.5 font-semibold tabular text-fg'>{formatNumber(card.volume, { compact: true })} credits</dd></div>
           <div><dt className='text-fg-muted'>Traders</dt><dd className='mt-0.5 font-semibold tabular text-fg'>{formatNumber(card.traders)}</dd></div>
+          {card.commentCount ? (
+            <div><dt className='text-fg-muted'>Comments</dt><dd className='mt-0.5 font-semibold tabular text-fg'>{formatNumber(card.commentCount)}</dd></div>
+          ) : null}
         </dl>
       </div>
       <div className='min-w-0'>

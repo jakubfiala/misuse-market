@@ -5,6 +5,7 @@ import { formatNumber, formatRelative } from '../../utils/format';
 import { summarizeGroupedResolutions } from '../../helpers/marketGroups';
 import { ChanceGauge, Sparkline, TopicTile, changeOver, noText, pct, useHistories, useInView, yesText } from './MarketKit';
 import { useGroupCard } from './useMarketFeed';
+import Icon from '../ui/Icon';
 import type { ReactNode } from 'react';
 import type { StatusMarket } from '../ui/Market';
 import type { ChartPoint } from '../charts/ProbabilityChart';
@@ -34,6 +35,16 @@ const Foot = ({ card, extra }: { card: FeedCard; extra?: ReactNode }) => (
     <span className='tabular'>{formatNumber(card.volume, { compact: true })} vol</span>
     <span aria-hidden='true'>·</span>
     <span className='truncate'>{closesText(card)}</span>
+    {card.commentCount ? (
+      <>
+        <span aria-hidden='true'>·</span>
+        <span className='inline-flex shrink-0 items-center gap-1 tabular' title={`${card.commentCount} ${card.commentCount === 1 ? 'comment' : 'comments'}`}>
+          <Icon name='message' size={13} />
+          {formatNumber(card.commentCount, { compact: true })}
+          <span className='sr-only'>{card.commentCount === 1 ? 'comment' : 'comments'}</span>
+        </span>
+      </>
+    ) : null}
     {extra && <span className='ml-auto shrink-0'>{extra}</span>}
   </div>
 );

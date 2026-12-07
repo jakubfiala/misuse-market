@@ -64,3 +64,15 @@ export const editComment = (commentId: number, token: string | null | undefined,
 
 export const deleteComment = (commentId: number, token: string | null | undefined) =>
   authenticatedApiRequest<MarketComment>(`/v0/comments/${commentId}`, { method: 'DELETE', authToken: token, fallbackMessage: 'Unable to delete comment.', reasonMessages });
+
+// Visible comment counts per page, keyed by id; pages without comments are absent.
+export interface CommentCounts {
+  markets: Record<string, number>;
+  groups: Record<string, number>;
+}
+
+export const getCommentCounts = (marketIds: number[], groupIds: number[], signal?: AbortSignal) =>
+  apiRequest<CommentCounts>(`/v0/comments/counts?markets=${marketIds.join(',')}&groups=${groupIds.join(',')}`, {
+    signal,
+    fallbackMessage: 'Unable to load comment counts.',
+  });

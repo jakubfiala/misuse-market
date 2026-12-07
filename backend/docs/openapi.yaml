@@ -174,6 +174,7 @@ x-route-family-migration-matrix:
         - /v0/markets/{id}/projection
         - /v0/markets/{id}/comments
         - /v0/market-groups/{id}/comments
+        - /v0/comments/counts
         - /v0/market-tags
         - /v0/marketprojection/{marketId}/{amount}/{outcome}
         - /v0/marketprojection/{marketId}/{amount}/{outcome}/
@@ -5520,6 +5521,56 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
+  /v0/comments/counts:
+    get:
+      tags: [Comments]
+      operationId: getCommentCounts
+      summary: Count comments for many pages
+      description: >
+        Public. Returns the number of visible comments (not hidden or deleted) for each
+        given market and market group page, for market cards. Pages without comments
+        are left out. At most 1000 ids in total.
+      parameters:
+        - in: query
+          name: markets
+          required: false
+          description: Comma-separated market ids.
+          schema:
+            type: string
+            pattern: '^[0-9]+(,[0-9]+)*$'
+        - in: query
+          name: groups
+          required: false
+          description: Comma-separated market group ids.
+          schema:
+            type: string
+            pattern: '^[0-9]+(,[0-9]+)*$'
+      responses:
+        '200':
+          description: Counts returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentCountsEnvelopeResponse'
+        '400':
+          description: Malformed id list or more than 1000 ids.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to count comments.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
   /v0/comments/{commentId}/vote:
     put:
       tags: [Comments]
@@ -6930,6 +6981,26 @@ components:
           properties:
             count: {type: integer, format: int64}
           required: [count]
+      required: [ok, result]
+
+    CommentCountsEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            markets:
+              type: object
+              description: Visible comment count by market id.
+              additionalProperties: {type: integer, format: int64}
+            groups:
+              type: object
+              description: Visible comment count by market group id.
+              additionalProperties: {type: integer, format: int64}
+          required: [markets, groups]
       required: [ok, result]
 
     CommentEnvelopeResponse:

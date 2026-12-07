@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"socialpredict/handlers"
 	"socialpredict/handlers/authhttp"
@@ -43,6 +44,39 @@ type moderateReq struct {
 }
 
 // ListForMarket and ListForGroup are public; a valid token adds the viewer's own votes.
+// Counts serves GET /v0/comments/counts?markets=1,2&groups=3, public, for market cards.
+func (h *Handler) Counts(w http.ResponseWriter, r *http.Request) {
+	markets, okM := idList(r.URL.Query().Get("markets"))
+	groups, okG := idList(r.URL.Query().Get("groups"))
+	if !okM || !okG {
+		_ = handlers.WriteFailure(w, http.StatusBadRequest, handlers.ReasonInvalidRequest)
+		return
+	}
+	counts, err := h.svc.CountVisible(markets, groups)
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
+	_ = handlers.WriteResult(w, http.StatusOK, counts)
+}
+
+// idList parses "1,2,3"; empty is an empty list.
+func idList(raw string) ([]int64, bool) {
+	if strings.TrimSpace(raw) == "" {
+		return nil, true
+	}
+	parts := strings.Split(raw, ",")
+	ids := make([]int64, 0, len(parts))
+	for _, p := range parts {
+		id, err := strconv.ParseInt(strings.TrimSpace(p), 10, 64)
+		if err != nil || id <= 0 {
+			return nil, false
+		}
+		ids = append(ids, id)
+	}
+	return ids, true
+}
+
 func (h *Handler) ListForMarket(w http.ResponseWriter, r *http.Request) {
 	h.list(w, r, models.CommentTargetMarket)
 }
@@ -217,7 +251,7 @@ func writeServiceError(w http.ResponseWriter, err error) {
 	case errors.Is(err, comments.ErrTargetNotFound), errors.Is(err, comments.ErrCommentNotFound):
 		_ = handlers.WriteFailure(w, http.StatusNotFound, handlers.ReasonNotFound)
 	case errors.Is(err, comments.ErrInvalidBody), errors.Is(err, comments.ErrInvalidParent),
-		errors.Is(err, comments.ErrInvalidVote), errors.Is(err, comments.ErrInvalidTarget):
+		errors.Is(err, comments.ErrInvalidVote), errors.Is(err, comments.ErrInvalidTarget), errors.Is(err, comments.ErrTooManyTargets):
 		_ = handlers.WriteFailure(w, http.StatusBadRequest, handlers.ReasonValidationFailed)
 	case errors.Is(err, comments.ErrNotAuthor):
 		_ = handlers.WriteFailure(w, http.StatusForbidden, handlers.ReasonAuthorizationDenied)

@@ -494,6 +494,8 @@ func TestServerCommentsArePublicToReadButRequireLoginToWrite(t *testing.T) {
 	}{
 		{http.MethodGet, "/v0/markets/1/comments", "", http.StatusOK},
 		{http.MethodGet, "/v0/markets/999/comments", "", http.StatusNotFound},
+		{http.MethodGet, "/v0/comments/counts?markets=1,2&groups=3", "", http.StatusOK},
+		{http.MethodGet, "/v0/comments/counts?markets=1,abc", "", http.StatusBadRequest},
 		{http.MethodPost, "/v0/markets/1/comments", `{"body":"hi"}`, http.StatusUnauthorized},
 		{http.MethodPut, "/v0/comments/1/vote", `{"value":1}`, http.StatusUnauthorized},
 		{http.MethodGet, "/v0/admin/comments", "", http.StatusUnauthorized},

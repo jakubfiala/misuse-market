@@ -503,6 +503,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/markets/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForMarket))).Methods("POST")
 	router.Handle("/v0/market-groups/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForGroup))).Methods("GET")
 	router.Handle("/v0/market-groups/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForGroup))).Methods("POST")
+	router.Handle("/v0/comments/counts", securityMiddleware(http.HandlerFunc(commentsHandler.Counts))).Methods("GET")
 	router.Handle("/v0/comments/{commentId}/vote", privateActionMiddleware(http.HandlerFunc(commentsHandler.Vote))).Methods("PUT")
 	router.Handle("/v0/comments/{commentId}", privateActionMiddleware(http.HandlerFunc(commentsHandler.Edit))).Methods("PATCH")
 	router.Handle("/v0/comments/{commentId}", privateActionMiddleware(http.HandlerFunc(commentsHandler.Delete))).Methods("DELETE")

@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { getCommentCounts } from '../../api/commentsApi';
 import { queryKeys } from '../../api/queryKeys';
 import { getJson } from '../../api/queryFetch';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
@@ -24,6 +25,7 @@ interface CardBase {
   key: string;
   href: string;
   title?: string;
+  commentCount?: number;
 }
 
 export interface GroupCard extends CardBase {
@@ -116,6 +118,33 @@ const fetchFeedPage = ({ status, tagSlug, discoverySlug }: FeedParams, offset: n
   return getJson<MarketDiscoveryReadModel>(`/v0/read/market-discovery/${encodeURIComponent(discoverySlug)}?${params}`, { signal, fallbackMessage: 'Markets could not be loaded' });
 };
 
+// The backend counts at most this many pages per request; cards beyond it show no count.
+const MAX_COUNT_TARGETS = 1000;
+
+// One request for the comment counts of every card in a list, instead of one per card.
+const useCommentCounts = (lists: MarketCard[][]) => {
+  const all = lists.flat();
+  const markets = [...new Set(all.flatMap((c) => (c.kind === 'binary' && c.marketId ? [c.marketId] : [])))].sort((a, b) => a - b);
+  const groups = [...new Set(all.flatMap((c) => (c.kind === 'group' ? [c.groupId] : [])))].sort((a, b) => a - b);
+  const groupRoom = Math.max(0, MAX_COUNT_TARGETS - Math.min(markets.length, MAX_COUNT_TARGETS));
+  const ids = { markets: markets.slice(0, MAX_COUNT_TARGETS), groups: groups.slice(0, groupRoom) };
+  const counts = useQuery({
+    // Under the ['comments'] prefix, so moderation refreshes card counts too.
+    queryKey: ['comments', 'counts', ids],
+    queryFn: ({ signal }) => getCommentCounts(ids.markets, ids.groups, signal),
+    enabled: ids.markets.length + ids.groups.length > 0,
+    staleTime: 60_000,
+    placeholderData: keepPreviousData, // loading another page keeps the counts already shown
+  }).data;
+  return useCallback(
+    (cards: MarketCard[]) =>
+      counts
+        ? cards.map((c) => ({ ...c, commentCount: (c.kind === 'group' ? counts.groups[c.groupId] : counts.markets[c.marketId ?? 0]) || 0 }))
+        : cards,
+    [counts]
+  );
+};
+
 const EMPTY_FEED: { cards: MarketCard[]; pinned: FeedPin[]; total: number | null } = { cards: [], pinned: [], total: null };
 
 /**
@@ -159,6 +188,12 @@ export const useMarketFeed = ({ status = 'active', tagSlug = '', discoverySlug =
     [search.data]
   );
 
+  const withCounts = useCommentCounts(searching ? [results?.cards ?? [], results?.fallback ?? []] : [feed.cards]);
+  // Memoized so lists keep their identity between renders, as callers' own memos expect.
+  const feedCards = useMemo(() => withCounts(feed.cards), [withCounts, feed.cards]);
+  const resultCards = useMemo(() => withCounts(results?.cards ?? []), [withCounts, results]);
+  const fallbackCards = useMemo(() => withCounts(results?.fallback ?? []), [withCounts, results]);
+
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = pages;
   // A failed page ends the list instead of letting the scroll sentinel retry it in a loop.
   const hasMore = !searching && Boolean(hasNextPage) && !isFetchNextPageError;
@@ -170,8 +205,8 @@ export const useMarketFeed = ({ status = 'active', tagSlug = '', discoverySlug =
     return {
       loading: searchTerm !== term || search.isPending,
       error: search.isError ? search.error.message || 'Markets could not be loaded' : '',
-      cards: results?.cards ?? [],
-      fallback: results?.fallback ?? [],
+      cards: resultCards,
+      fallback: fallbackCards,
       pinned: [],
       total: results?.total ?? null,
       hasMore: false,
@@ -183,7 +218,7 @@ export const useMarketFeed = ({ status = 'active', tagSlug = '', discoverySlug =
   return {
     loading: pages.isPending,
     error: pages.isError && !pages.data ? pages.error.message || 'Markets could not be loaded' : '',
-    cards: feed.cards,
+    cards: feedCards,
     fallback: [],
     pinned: feed.pinned,
     total: feed.total,

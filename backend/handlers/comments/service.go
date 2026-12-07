@@ -15,8 +15,9 @@ import (
 )
 
 const (
-	MaxBodyLength  = 2000
-	AdminListLimit = 200
+	MaxBodyLength   = 2000
+	AdminListLimit  = 200
+	MaxCountTargets = 1000
 )
 
 var (
@@ -28,6 +29,7 @@ var (
 	ErrInvalidVote     = errors.New("vote must be -1, 0 or 1")
 	ErrCommentHidden   = errors.New("comment has been removed")
 	ErrNotAuthor       = errors.New("only the author can change this comment")
+	ErrTooManyTargets  = errors.New("too many ids")
 )
 
 // Comment is the API view of a comment with its author profile and vote tally.
@@ -183,6 +185,48 @@ func (s *Service) Vote(commentID int64, username string, value int) (*Comment, e
 		return nil, err
 	}
 	return s.one(*row, username, true)
+}
+
+// Counts is the number of visible (not hidden or deleted) comments per page, by id. Pages without comments are left out.
+type Counts struct {
+	Markets map[int64]int64 `json:"markets"`
+	Groups  map[int64]int64 `json:"groups"`
+}
+
+// CountVisible counts visible comments for many market and group pages in one query, for market cards.
+func (s *Service) CountVisible(marketIDs, groupIDs []int64) (*Counts, error) {
+	out := &Counts{Markets: map[int64]int64{}, Groups: map[int64]int64{}}
+	if len(marketIDs)+len(groupIDs) > MaxCountTargets {
+		return nil, ErrTooManyTargets
+	}
+	if len(marketIDs)+len(groupIDs) == 0 {
+		return out, nil
+	}
+	targets := s.db.Where("1 = 0")
+	if len(marketIDs) > 0 {
+		targets = targets.Or("target_type = ? AND target_id IN ?", models.CommentTargetMarket, marketIDs)
+	}
+	if len(groupIDs) > 0 {
+		targets = targets.Or("target_type = ? AND target_id IN ?", models.CommentTargetGroup, groupIDs)
+	}
+	var rows []struct {
+		TargetType string
+		TargetID   int64
+		Count      int64
+	}
+	if err := s.db.Model(&models.MarketComment{}).Select("target_type, target_id, COUNT(*) AS count").
+		Where("hidden = ? AND deleted = ?", false, false).Where(targets).
+		Group("target_type, target_id").Scan(&rows).Error; err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		if r.TargetType == models.CommentTargetGroup {
+			out.Groups[r.TargetID] = r.Count
+		} else {
+			out.Markets[r.TargetID] = r.Count
+		}
+	}
+	return out, nil
 }
 
 // AdminList returns the newest comments across all pages, unredacted.
