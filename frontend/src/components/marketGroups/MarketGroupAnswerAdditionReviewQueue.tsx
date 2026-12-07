@@ -10,6 +10,7 @@ import {
   reviewMarketGroupAnswerAdditionForSteward,
 } from '../../api/marketsApi';
 import type { MarketGroup, MarketGroupAnswerAddition } from '../../api/types';
+import UserName from '../users/UserName';
 
 interface ReviewQueueProps {
   token?: string | null;
@@ -121,7 +122,7 @@ export default function MarketGroupAnswerAdditionReviewQueue({
               <span>
                 Proposed by{' '}
                 <Link to={`/user/${addition.proposedBy}`} className='font-medium text-fg-secondary hover:text-fg hover:underline'>
-                  @{addition.proposedBy}
+                  <UserName username={addition.proposedBy} />
                 </Link>
               </span>
               {addition.createdAt && <time dateTime={addition.createdAt}>{new Date(addition.createdAt).toLocaleString()}</time>}
@@ -141,7 +142,7 @@ export default function MarketGroupAnswerAdditionReviewQueue({
             )}
             {addition.status === 'approved' && (
               <InlineAlert tone='success' role='note'>
-                Approved by @{addition.reviewedBy || 'reviewer'}{addition.reviewedAt ? ` at ${new Date(addition.reviewedAt).toLocaleString()}` : ''}.
+                Approved by <UserName username={addition.reviewedBy} fallback='a reviewer' />{addition.reviewedAt ? ` at ${new Date(addition.reviewedAt).toLocaleString()}` : ''}.
               </InlineAlert>
             )}
             {canReview && (

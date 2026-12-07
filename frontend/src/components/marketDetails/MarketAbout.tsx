@@ -8,6 +8,7 @@ import { proposeMarketDescriptionAmendment } from '../../api/marketDescriptionAm
 import { formatDateTime } from '../../utils/format';
 import type { FormEvent } from 'react';
 import type { MarketDescriptionAmendment } from '../../api/types';
+import UserName from '../users/UserName';
 
 type Token = string | null | undefined;
 
@@ -124,7 +125,7 @@ const MarketAbout = ({ description = '', amendments = [], canAmend, token, marke
           {amendments.map((amendment, index) => (
             <li key={amendment.id || amendment.version} className='rounded-md border-l-2 border-info bg-surface-2 px-4 py-3'>
               <p className='mb-1.5 text-caption text-fg-muted'>
-                <span className='font-semibold text-fg-secondary'>Amendment {index + 1}</span> · by @{amendment.createdBy}
+                <span className='font-semibold text-fg-secondary'>Amendment {index + 1}</span> · by <UserName username={amendment.createdBy} />
                 {amendment.approvedAt && <> · approved {formatDateTime(amendment.approvedAt)}</>}
               </p>
               <MarkdownLite className='text-body-sm text-fg-secondary'>{amendment.body}</MarkdownLite>

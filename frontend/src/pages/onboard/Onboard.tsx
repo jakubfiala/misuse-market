@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { claimOnboardingCode, onboardingStatus } from '../../api/onboardingApi';
+import { checkNickname, claimOnboardingCode, onboardingStatus } from '../../api/onboardingApi';
 import type { ApiError } from '../../api/types';
 import { useAuth } from '../../helpers/AuthContent';
 import EmojiPickerInput from '../../components/inputs/EmojiPicker';
@@ -10,6 +10,7 @@ import LoadingSpinner from '../../components/loaders/LoadingSpinner';
 import { openLogin } from '../../components/modals/login/LoginModal';
 import { InlineAlert } from '../../components/trade/TradeFields';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 
 type Field = 'displayName' | 'personalEmoji' | 'password';
 
@@ -54,6 +55,17 @@ function Onboard() {
     },
   });
 
+  // Checks the nickname once typing pauses; claiming checks again on the server.
+  const typedNickname = useDebouncedValue(displayName.trim(), 400);
+  const nickname = useQuery({
+    queryKey: ['onboarding', 'nickname', typedNickname.toLowerCase()],
+    queryFn: ({ signal }) => checkNickname(typedNickname, signal),
+    enabled: Boolean(typedNickname) && Boolean(status.data && !status.data.claimed),
+    staleTime: 30_000,
+  });
+  const nicknameCurrent = typedNickname === displayName.trim() && nickname.data;
+  const nicknameTaken = nicknameCurrent && !nicknameCurrent.available ? nicknameCurrent.message || 'That nickname is already taken.' : '';
+
   if (!code) {
     return <Notice title='Card code missing'>This link has no card code. Scan the QR code on your card again.</Notice>;
   }
@@ -81,6 +93,7 @@ function Onboard() {
     e.preventDefault();
     const errors: Partial<Record<Field, string>> = {};
     if (!displayName.trim()) errors.displayName = 'Choose a nickname.';
+    else if (nicknameTaken) errors.displayName = nicknameTaken;
     if (!emoji.trim()) errors.personalEmoji = 'Pick an emoji.';
     if (!password) errors.password = 'Choose a password.';
     setFieldErrors(errors);
@@ -106,13 +119,24 @@ function Onboard() {
             id='onboard-nickname'
             className='input'
             value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
+            onChange={(e) => {
+              setDisplayName(e.target.value);
+              setFieldErrors((f) => ({ ...f, displayName: undefined }));
+            }}
             maxLength={50}
             autoComplete='nickname'
-            aria-invalid={Boolean(fieldErrors.displayName)}
-            aria-describedby={`onboard-nickname-hint${fieldErrors.displayName ? ' displayName-error' : ''}`}
+            aria-invalid={Boolean(fieldErrors.displayName || nicknameTaken)}
+            aria-describedby='onboard-nickname-hint onboard-nickname-status'
           />
-          {errorFor('displayName')}
+          <p id='onboard-nickname-status' aria-live='polite' className='mt-1 text-body-sm empty:hidden'>
+            {fieldErrors.displayName ? (
+              <span className='text-no'>{fieldErrors.displayName}</span>
+            ) : nicknameTaken ? (
+              <span className='text-no'>{nicknameTaken}</span>
+            ) : nicknameCurrent && nicknameCurrent.available ? (
+              <span className='text-yes'>✓ That nickname is free.</span>
+            ) : null}
+          </p>
         </div>
 
         <div>

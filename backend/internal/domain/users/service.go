@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 
 	analytics "socialpredict/internal/domain/analytics"
 
@@ -530,7 +531,48 @@ func (s *Service) UpdateDescription(ctx context.Context, username, description s
 
 // UpdateDisplayName sanitizes and updates a user's display name.
 func (s *Service) UpdateDisplayName(ctx context.Context, username, displayName string) (*User, error) {
-	return s.updateProfileField(ctx, username, displayName, profileFieldSpecs["display_name"])
+	spec := profileFieldSpecs["display_name"]
+	if err := spec.validate(displayName); err != nil {
+		return nil, err
+	}
+	sanitized, err := spec.sanitize(s, displayName)
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.requireUser(ctx, username)
+	if err != nil {
+		return nil, err
+	}
+	// Changing the capitalisation of your own name is fine; taking someone else's is not.
+	if !strings.EqualFold(user.DisplayName, sanitized) {
+		available, err := s.displayNameFree(ctx, sanitized)
+		if err != nil {
+			return nil, err
+		}
+		if !available {
+			return nil, ErrDisplayNameTaken
+		}
+	}
+	return s.updateProfileField(ctx, username, sanitized, spec)
+}
+
+// CheckDisplayName validates a display name the way profile updates and onboarding do,
+// and reports whether it is free. Invalid names come back as an *OnboardingFieldError.
+func (s *Service) CheckDisplayName(ctx context.Context, displayName string) (bool, error) {
+	sanitized, err := s.onboardingField(displayName, "displayName", profileFieldSpecs["display_name"])
+	if err != nil {
+		return false, err
+	}
+	return s.displayNameFree(ctx, sanitized)
+}
+
+func (s *Service) displayNameFree(ctx context.Context, displayName string) (bool, error) {
+	uniqueness, err := s.userUniquenessRepository()
+	if err != nil {
+		return false, err
+	}
+	exists, err := uniqueness.DisplayNameExists(ctx, displayName)
+	return !exists, err
 }
 
 // UpdateEmoji sanitizes and updates a user's personal emoji.

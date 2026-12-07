@@ -19,10 +19,6 @@ const UserInfoTabContent = ({ userData }: { username?: string; userData: UserInf
           <PersonalLinks links={PERSONAL_LINK_KEYS.map((key) => userData[key])} />
         </dd>
       </div>
-      <div className='grid gap-1 px-5 py-4 sm:grid-cols-[9rem_minmax(0,1fr)]'>
-        <dt className='text-body-sm text-fg-muted'>Username</dt>
-        <dd className='font-mono text-body-sm text-fg'>{userData.username}</dd>
-      </div>
     </dl>
   );
 };

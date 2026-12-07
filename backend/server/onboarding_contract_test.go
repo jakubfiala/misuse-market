@@ -60,8 +60,26 @@ func TestOnboardingCardClaimCreatesAndLogsInGuestOnce(t *testing.T) {
 	}
 	var creator models.User
 	db.Where("username = ?", "creator").First(&creator)
-	if status, body := claim(code, creator.DisplayName, "Secret123"); status != http.StatusBadRequest || body["details"].(map[string]any)["field"] != "displayName" {
-		t.Fatalf("taken nickname: %d %v", status, body)
+	// Taken names are taken regardless of case, so nobody can pose as someone else.
+	if status, body := claim(code, strings.ToUpper(creator.DisplayName), "Secret123"); status != http.StatusBadRequest || body["details"].(map[string]any)["field"] != "displayName" {
+		t.Fatalf("taken nickname in other case: %d %v", status, body)
+	}
+	nickname := func(name string) map[string]any {
+		status, body := call(http.MethodPost, "/v0/onboarding/nickname", "", fmt.Sprintf(`{"displayName":%q}`, name))
+		result, _ := body["result"].(map[string]any)
+		if status != http.StatusOK || result == nil {
+			t.Fatalf("nickname check %q: %d %v", name, status, body)
+		}
+		return result
+	}
+	if r := nickname(strings.ToLower(creator.DisplayName)); r["available"] != false || r["message"] != "That nickname is already taken." {
+		t.Fatalf("live check, taken: %v", r)
+	}
+	if r := nickname("   "); r["available"] != false || r["message"] == "" {
+		t.Fatalf("live check, blank: %v", r)
+	}
+	if r := nickname("Lucky Duck"); r["available"] != true {
+		t.Fatalf("live check, free: %v", r)
 	}
 
 	status, body = claim(code, "Lucky Duck", "Secret123")
@@ -82,6 +100,12 @@ func TestOnboardingCardClaimCreatesAndLogsInGuestOnce(t *testing.T) {
 	}
 	if status, body := call(http.MethodPost, "/v0/login", "", `{"username":"guest0001","password":"Secret123"}`); status != http.StatusOK {
 		t.Fatalf("guest should be able to log in with the chosen password: %d %v", status, body)
+	}
+
+	status, body = call(http.MethodGet, "/v0/users/public-names?usernames=guest0001,creator,nobody", "", "")
+	names, _ := body["result"].(map[string]any)
+	if status != http.StatusOK || len(names) != 2 || names["guest0001"].(map[string]any)["displayName"] != "Lucky Duck" || names["guest0001"].(map[string]any)["personalEmoji"] != "🦄" {
+		t.Fatalf("public names: %d %v", status, body)
 	}
 
 	if status, _ := claim(code, "Another", "Secret123"); status != http.StatusConflict {

@@ -14,6 +14,16 @@ export const claimOnboardingCode = (input: { code: string; displayName: string; 
     NOT_FOUND: 'We don’t recognise this card.',
   });
 
+// Whether a nickname is free (ignoring case) and valid; `message` says why not.
+export const checkNickname = (displayName: string, signal?: AbortSignal) =>
+  apiRequest<{ available: boolean; message?: string }>('/v0/onboarding/nickname', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ displayName }),
+    signal,
+    fallbackMessage: 'Unable to check the nickname.',
+  });
+
 export interface GuestCard {
   username: string;
   code: string;

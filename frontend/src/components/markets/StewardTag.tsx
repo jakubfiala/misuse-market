@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router';
+import UserName from '../users/UserName';
 
 // Callers may pass more of the market than the steward fields read here.
 interface StewardSource {
@@ -35,10 +36,9 @@ const StewardTag = ({ username, creatorUsername = '', className = '' }: StewardT
     <Link
       to={`/user/${normalizedUsername}`}
       className={`inline-flex items-center gap-1 rounded-sm bg-info-subtle px-1.5 py-0.5 text-micro font-medium text-fg-secondary hover:text-fg ${className}`}
-      title={`Market steward: ${normalizedUsername}`}
     >
       <span className="font-semibold text-info">Steward</span>
-      <span>@{normalizedUsername}</span>
+      <span><UserName username={normalizedUsername} /></span>
     </Link>
   );
 };

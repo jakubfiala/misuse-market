@@ -40,6 +40,7 @@ type Card struct {
 
 type UserCreator interface {
 	CreateOnboardedUser(ctx context.Context, req dusers.OnboardedUserCreateRequest) (*dusers.User, error)
+	CheckDisplayName(ctx context.Context, displayName string) (bool, error)
 }
 
 type Service struct {
@@ -99,6 +100,12 @@ func (s *Service) Status(code string) (username string, claimed bool, err error)
 		return "", false, err
 	}
 	return row.Username, count > 0, nil
+}
+
+// NicknameAvailable reports whether a nickname is valid and not taken (ignoring case), for the
+// onboarding form's live check. Claim checks again, so this is only a convenience.
+func (s *Service) NicknameAvailable(ctx context.Context, nickname string) (bool, error) {
+	return s.users.CheckDisplayName(ctx, nickname)
 }
 
 // Claim creates the card's account with the guest's chosen profile.

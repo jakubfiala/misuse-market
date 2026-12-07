@@ -126,6 +126,7 @@ x-route-family-migration-matrix:
         - /v0/login
         - /v0/onboarding/status
         - /v0/onboarding/claim
+        - /v0/onboarding/nickname
         - /v0/admin/onboarding-codes
       success_contract: JSON `{ok:true,result}`
       failure_contract: ReasonResponse
@@ -205,6 +206,7 @@ x-route-family-migration-matrix:
     - family: public-users
       paths:
         - /v0/userinfo/{username}
+        - /v0/users/public-names
         - /v0/usercredit/{username}
         - /v0/portfolio/{username}
         - /v0/users/{username}/financial
@@ -409,6 +411,90 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Failed to check the code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/onboarding/nickname:
+    post:
+      tags: [Auth]
+      operationId: checkOnboardingNickname
+      summary: Check a nickname while onboarding
+      description: >
+        Public. Reports whether a nickname is valid and not taken. Taken means another user
+        has it in any capitalisation. The claim endpoint checks again.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: {type: string}
+              required: [displayName]
+      responses:
+        '200':
+          description: Check done; available false comes with a message saying why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NicknameCheckEnvelopeResponse'
+        '400':
+          description: Invalid request body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to check the nickname.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/users/public-names:
+    get:
+      tags: [Users]
+      operationId: getPublicNames
+      summary: Display names for many users
+      description: >
+        Public. Maps usernames to the display name and emoji the UI shows instead, so lists
+        that carry usernames need one request. Unknown usernames are left out. At most 200.
+      parameters:
+        - in: query
+          name: usernames
+          required: true
+          description: Comma-separated usernames.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Names returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicNamesEnvelopeResponse'
+        '400':
+          description: More than 200 usernames.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load names.
           content:
             application/json:
               schema:
@@ -7177,6 +7263,37 @@ components:
           type: string
           example: Password changed successfully
       required: [message]
+
+    NicknameCheckEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            available: {type: boolean}
+            message: {type: string}
+          required: [available]
+      required: [ok, result]
+
+    PublicNamesEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          description: Keyed by username.
+          additionalProperties:
+            type: object
+            properties:
+              displayName: {type: string}
+              personalEmoji: {type: string}
+            required: [displayName, personalEmoji]
+      required: [ok, result]
 
     OnboardingCodeRequest:
       type: object

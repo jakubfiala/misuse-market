@@ -35,6 +35,15 @@ type claimReq struct {
 	Password      string `json:"password"`
 }
 
+type nicknameReq struct {
+	DisplayName string `json:"displayName"`
+}
+
+type nicknameResponse struct {
+	Available bool   `json:"available"`
+	Message   string `json:"message,omitempty"`
+}
+
 type generateReq struct {
 	Count int `json:"count"`
 }
@@ -86,6 +95,26 @@ func (h *Handler) Claim(w http.ResponseWriter, r *http.Request) {
 	_ = handlers.WriteResult(w, http.StatusCreated, loginResponse{
 		Token: token, Username: user.Username, UserType: user.UserType, ModeratorStatus: string(user.ModeratorStatus),
 	})
+}
+
+// Nickname checks a nickname while the guest types it.
+func (h *Handler) Nickname(w http.ResponseWriter, r *http.Request) {
+	var in nicknameReq
+	if !decode(w, r, &in) {
+		return
+	}
+	available, err := h.svc.NicknameAvailable(r.Context(), in.DisplayName)
+	var fieldErr *dusers.OnboardingFieldError
+	switch {
+	case errors.As(err, &fieldErr):
+		_ = handlers.WriteResult(w, http.StatusOK, nicknameResponse{Message: fieldErr.Message})
+	case err != nil:
+		writeError(w, err)
+	case !available:
+		_ = handlers.WriteResult(w, http.StatusOK, nicknameResponse{Message: "That nickname is already taken."})
+	default:
+		_ = handlers.WriteResult(w, http.StatusOK, nicknameResponse{Available: true})
+	}
 }
 
 func (h *Handler) AdminGenerate(w http.ResponseWriter, r *http.Request) {

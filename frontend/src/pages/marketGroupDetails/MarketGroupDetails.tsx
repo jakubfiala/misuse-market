@@ -7,6 +7,7 @@ import { InlineAlert } from '../../components/trade/TradeFields';
 import { EmptyState } from '../../components/markets/MarketList';
 import { groupDataQuery } from '../../components/marketDetails/grouped/groupDataQuery';
 import type { MarketGroup } from '../../api/types';
+import UserName from '../../components/users/UserName';
 
 function MarketGroupDetails() {
   // Only mounted on /markets/group/:groupId, so the param is always present (v7 types it string | undefined).
@@ -48,7 +49,7 @@ function MarketGroupDetails() {
         <p className='text-body-sm text-fg-muted'>
           Created by{' '}
           <Link to={`/user/${group.creatorUsername}`} className='font-medium text-fg underline-offset-2 hover:underline'>
-            {groupData?.creator?.displayname || `@${group.creatorUsername}`}
+            {groupData?.creator?.displayname || <UserName username={group.creatorUsername} />}
           </Link>
           {group.proposalCost ? ` · ${group.proposalCost} credit proposal` : ''}
         </p>

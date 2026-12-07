@@ -51,8 +51,13 @@ func (r *GormRepository) UsernameExists(ctx context.Context, username string) (b
 	return r.userFieldExists(ctx, "username", username)
 }
 
+// DisplayNameExists ignores case, so "Lucky Duck" and "lucky duck" can't both exist.
 func (r *GormRepository) DisplayNameExists(ctx context.Context, displayName string) (bool, error) {
-	return r.userFieldExists(ctx, "display_name", displayName)
+	var count int64
+	if err := r.db.WithContext(ctx).Model(&models.User{}).Where("LOWER(display_name) = LOWER(?)", displayName).Count(&count).Error; err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }
 
 func (r *GormRepository) EmailExists(ctx context.Context, email string) (bool, error) {

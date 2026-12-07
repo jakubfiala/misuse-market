@@ -98,12 +98,11 @@ export const ProfileHeader = ({ userData, eyebrow, actions }: { userData: Profil
     <header className='rounded-3xl border border-border-subtle bg-surface-1 p-5 sm:p-7'>
       <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
         <div className='flex min-w-0 items-center gap-4'>
-          <Avatar emoji={userData?.personalEmoji} name={userData?.username} size={72} />
+          <Avatar emoji={userData?.personalEmoji} name={userData?.displayname} size={72} />
           <div className='min-w-0'>
             {eyebrow && <p className='eyebrow mb-1'>{eyebrow}</p>}
-            <h1 className='page-title wrap-anywhere'>{userData?.displayname || userData?.username}</h1>
-            <p className='mt-0.5 flex flex-wrap items-center gap-x-2 text-body-sm text-fg-muted'>
-              <span>@{userData?.username}</span>
+            <h1 className='page-title wrap-anywhere'>{userData?.displayname}</h1>
+            <p className='mt-0.5 flex flex-wrap items-center gap-x-2 text-body-sm text-fg-muted empty:hidden'>
               {String(userData?.usertype || '').toUpperCase() === 'MODERATOR' && <span className={CHIP_CLASS.info}>Moderator</span>}
               {String(userData?.usertype || '').toUpperCase() === 'ADMIN' && <span className={CHIP_CLASS.accent || CHIP_CLASS.info}>Admin</span>}
             </p>

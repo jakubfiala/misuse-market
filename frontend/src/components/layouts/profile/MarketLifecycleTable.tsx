@@ -4,7 +4,7 @@ import MarketTagChips from '../../markets/MarketTagChips';
 import { CHIP_CLASS } from '../../ui/Market';
 import type { ReactNode } from 'react';
 import type { AdminMarketTag, LifecycleMarket, MarketGroupLink, MarketGroupReviewLink, MarketStewardshipAudit } from '../../../api/types';
-import CreatorName from '../../markets/CreatorName';
+import UserName from '../../users/UserName';
 
 // Admin and profile rows carry the short review link; owned-markets rows carry the full group link with its audit fields.
 type LifecycleGroup = MarketGroupReviewLink & Partial<MarketGroupLink>;
@@ -141,8 +141,8 @@ const MarketGroupChildren = ({ market }: { market: LifecycleRow }) => {
 const StewardshipAuditTrail = ({ audits = [] }: { audits?: MarketStewardshipAudit[] }) =>
   audits.map((audit, index) => (
     <li key={audit.id || `${audit.createdAt || 'audit'}-${index}`}>
-      Steward changed from {audit.fromStewardUsername || 'n/a'} to {audit.toStewardUsername || 'n/a'}
-      {audit.actorUsername ? ` by ${audit.actorUsername}` : ''}
+      Steward changed from <UserName username={audit.fromStewardUsername} fallback='n/a' /> to <UserName username={audit.toStewardUsername} fallback='n/a' />
+      {audit.actorUsername && <> by <UserName username={audit.actorUsername} /></>}
       {audit.createdAt ? `, ${formatDate(audit.createdAt)}` : ''}
       {audit.reason && <span className='block text-fg-muted'>Reason: {audit.reason}</span>}
     </li>
@@ -155,8 +155,8 @@ const ReviewTrail = ({ market }: { market: LifecycleRow }) => {
     <ul className='space-y-1 text-caption text-fg-secondary'>
       {// An unset cost compares as false.
       market.proposalCost! > 0 && <li>Proposal cost: {market.proposalCost} credits</li>}
-      {market.approvedBy && <li>Approved by {market.approvedBy}, {formatDate(market.approvedAt)}</li>}
-      {market.rejectedBy && <li>Rejected by {market.rejectedBy}, {formatDate(market.rejectedAt)}</li>}
+      {market.approvedBy && <li>Approved by <UserName username={market.approvedBy} />, {formatDate(market.approvedAt)}</li>}
+      {market.rejectedBy && <li>Rejected by <UserName username={market.rejectedBy} />, {formatDate(market.rejectedAt)}</li>}
       {market.rejectionReason && <li className='text-no'>Reason: {market.rejectionReason}</li>}
       <StewardshipAuditTrail audits={audits} />
       {pending && <li className='text-fg-muted'>Awaiting admin review</li>}
@@ -235,7 +235,7 @@ const MarketLifecycleTable = ({ markets = [], emptyMessage, showCreator = false,
                 {people.map(([label, name]) => (
                   <div key={label} className='min-w-0'>
                     <dt className='text-fg-muted'>{label}</dt>
-                    <dd className='truncate font-medium text-fg'>{label === 'Creator' ? <CreatorName username={name} /> : name ? `@${name}` : 'n/a'}</dd>
+                    <dd className='truncate font-medium text-fg'><UserName username={name} fallback='n/a' /></dd>
                   </div>
                 ))}
                 <div>

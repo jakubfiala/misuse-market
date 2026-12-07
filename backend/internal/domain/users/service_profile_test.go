@@ -18,6 +18,8 @@ type fakeRepository struct {
 	passwordHash   string
 	mustChange     bool
 	moderatorAudit []users.ModeratorAuditRecord
+	// takenDisplayNames stands in for other users' display names (lower case).
+	takenDisplayNames map[string]bool
 
 	getByUsernameFn     func(context.Context, string) (*users.User, error)
 	updateBalanceFn     func(context.Context, string, int64) error
@@ -63,7 +65,18 @@ func newServiceDependencies(repo *fakeRepository) users.ServiceDependencies {
 		Portfolio:   repo,
 		Markets:     repo,
 		Credentials: repo,
+		Uniqueness:  repo,
 	}
+}
+
+func (r *fakeRepository) UsernameExists(context.Context, string) (bool, error) { return false, nil }
+func (r *fakeRepository) DisplayNameExists(_ context.Context, name string) (bool, error) {
+	return r.takenDisplayNames[strings.ToLower(name)] || (r.user != nil && strings.EqualFold(r.user.DisplayName, name)), nil
+}
+func (r *fakeRepository) EmailExists(context.Context, string) (bool, error)  { return false, nil }
+func (r *fakeRepository) APIKeyExists(context.Context, string) (bool, error) { return false, nil }
+func (r *fakeRepository) AnyUserIdentityExists(context.Context, string, string, string, string) (bool, error) {
+	return false, nil
 }
 
 func seededUser(username string) *users.User {
@@ -252,7 +265,15 @@ func TestServiceUpdateDescription(t *testing.T) {
 }
 
 func TestServiceUpdateDisplayName(t *testing.T) {
-	username, service, _, ctx := newServiceWithUser(t)
+	username, service, repo, ctx := newServiceWithUser(t)
+	repo.takenDisplayNames = map[string]bool{"lucky duck": true}
+
+	if _, err := service.UpdateDisplayName(ctx, username, "LUCKY Duck"); !errors.Is(err, users.ErrDisplayNameTaken) {
+		t.Fatalf("someone else's name in other case: got %v", err)
+	}
+	if _, err := service.UpdateDisplayName(ctx, username, strings.ToUpper("Display "+username)); err != nil {
+		t.Fatalf("re-capitalising your own name should be allowed: %v", err)
+	}
 
 	updated, err := service.UpdateDisplayName(ctx, username, "  New Name  ")
 	if err != nil {

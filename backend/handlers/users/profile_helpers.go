@@ -13,6 +13,8 @@ func writeProfileError(w http.ResponseWriter, err error, _ string) {
 	switch {
 	case errors.Is(err, dusers.ErrUserNotFound):
 		_ = handlers.WriteFailure(w, http.StatusNotFound, handlers.ReasonUserNotFound)
+	case errors.Is(err, dusers.ErrDisplayNameTaken):
+		_ = handlers.WriteFailureWithDetails(w, http.StatusConflict, handlers.ReasonValidationFailed, "That display name is already taken.", map[string]any{"field": "displayName"})
 	case errors.Is(err, dusers.ErrInvalidUserData):
 		_ = handlers.WriteFailure(w, http.StatusBadRequest, handlers.ReasonValidationFailed)
 	case errors.Is(err, dusers.ErrInvalidCredentials):

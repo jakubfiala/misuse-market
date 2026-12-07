@@ -3,6 +3,7 @@ import { CHIP_CLASS } from '../../components/ui/Market';
 import { InlineAlert } from '../../components/trade/TradeFields';
 import { REVIEW_CHIP, formatTimestamp, sentence } from './profileUtils';
 import type { MarketGroupAnswerAddition } from '../../api/types';
+import UserName from '../../components/users/UserName';
 
 interface ProfileAnswerOptionCardProps {
   addition: MarketGroupAnswerAddition;
@@ -22,7 +23,7 @@ export const ProfileAnswerOptionCard = ({ addition, canReview, reason, busy, onR
         <span>
           Proposed by{' '}
           <Link to={`/user/${addition.proposedBy}`} className='font-medium text-fg underline-offset-2 hover:underline'>
-            @{addition.proposedBy}
+            <UserName username={addition.proposedBy} />
           </Link>
         </span>
         <span>{formatTimestamp(addition.createdAt)}</span>
@@ -34,7 +35,7 @@ export const ProfileAnswerOptionCard = ({ addition, canReview, reason, busy, onR
       {addition.status === 'rejected' && addition.rejectionReason && <InlineAlert>Rejected: {addition.rejectionReason}</InlineAlert>}
       {addition.status === 'approved' && (
         <p className='text-body-sm text-fg-secondary'>
-          Approved by @{addition.reviewedBy || 'reviewer'}
+          Approved by <UserName username={addition.reviewedBy} fallback='a reviewer' />
           {addition.reviewedAt ? `, ${formatTimestamp(addition.reviewedAt)}` : ''}.
         </p>
       )}

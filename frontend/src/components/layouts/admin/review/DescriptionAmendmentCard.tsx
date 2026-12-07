@@ -1,5 +1,6 @@
 import MarkdownLite from '../../../markdown/MarkdownLite';
 import type { AdminMarketDescriptionAmendment } from '../../../../api/types';
+import UserName from '../../../users/UserName';
 
 interface DescriptionAmendmentCardProps {
   amendment: AdminMarketDescriptionAmendment;
@@ -31,7 +32,7 @@ export const DescriptionAmendmentCard = ({ amendment, status, canReview, reason,
           <span className="chip chip-warning">
             {amendment.isMarketGroupAmendment ? 'Grouped amendment' : `Amendment ${amendment.version}`}
           </span>
-          <span>Submitted by @{amendment.createdBy}</span>
+          <span>Submitted by <UserName username={amendment.createdBy} /></span>
           <span>{amendment.createdAt ? new Date(amendment.createdAt).toLocaleString() : ''}</span>
         </div>
         <a
@@ -68,7 +69,7 @@ export const DescriptionAmendmentCard = ({ amendment, status, canReview, reason,
               <article key={previous.id || previous.version} className="rounded-2xl border border-border-subtle bg-surface-1 p-3">
                 <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-caption text-fg-muted">
                   <span>Amendment {previous.version}</span>
-                  <span>Approved by @{previous.approvedBy || 'admin'}</span>
+                  <span>Approved by <UserName username={previous.approvedBy} fallback='an admin' /></span>
                   {previous.approvedAt && <span>{new Date(previous.approvedAt).toLocaleString()}</span>}
                 </div>
                 <MarkdownLite>{previous.body}</MarkdownLite>

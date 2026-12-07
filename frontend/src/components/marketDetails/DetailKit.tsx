@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import type { BinaryCard } from '../markets/useMarketFeed';
 import type { Topic } from '../markets/topics';
 import type { MarketDiscoveryReadModel } from '../../api/types';
+import UserName from '../users/UserName';
 
 type Status = ReturnType<typeof statusFor>;
 
@@ -109,8 +110,8 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
         </p>
         <div className='mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-body-sm text-fg-muted'>
           <Link to={`/user/${creator}`} className='inline-flex min-h-6 items-center gap-2 rounded-sm hover:text-fg'>
-            <Avatar emoji={creatorEmoji} name={creator} size={22} />
-            <span>{creatorDisplayName || `@${creator}`}</span>
+            <Avatar emoji={creatorEmoji} name={creatorDisplayName ?? undefined} size={22} />
+            <span>{creatorDisplayName || <UserName username={creator} />}</span>
           </Link>
           <StewardTag username={steward} creatorUsername={creator} />
         </div>

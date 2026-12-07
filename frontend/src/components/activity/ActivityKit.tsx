@@ -4,6 +4,7 @@ import Icon from '../ui/Icon';
 import LoadingSpinner from '../loaders/LoadingSpinner';
 import type { ReactNode } from 'react';
 import type { Freshness } from '../../api/types';
+import UserName from '../users/UserName';
 
 export interface ActivityColumn {
   key: string;
@@ -13,7 +14,7 @@ export interface ActivityColumn {
 
 export const UserLink = ({ username, className = '' }: { username: string; className?: string }) => (
   <Link to={`/user/${username}`} className={`block truncate rounded-sm font-medium text-fg underline-offset-2 hover:underline ${className}`}>
-    @{username}
+    <UserName username={username} />
   </Link>
 );
 

@@ -15,6 +15,7 @@ import {
 import type { ReactNode } from 'react';
 import type { LooseMarket, MarketRow as MarketRowData } from '../../helpers/marketGroups';
 import type { Creator } from '../../api/types';
+import UserName from '../users/UserName';
 
 type Status = ReturnType<typeof statusFor>;
 
@@ -72,11 +73,11 @@ export const MarketRow = ({ marketData }: { marketData: MarketRowData }) => {
   const traders = Number(marketData.numUsers) || 0;
   const meta = [
     <Link key='c' to={`/user/${creatorName}`} className='relative z-10 rounded-sm hover:text-fg hover:underline'>
-      {creator.displayname || `@${creatorName}`}
+      {creator.displayname || <UserName username={creatorName} />}
     </Link>,
     steward && steward !== creatorName && steward !== 'unknown' && (
       <Link key='s' to={`/user/${steward}`} className='relative z-10 rounded-sm hover:text-fg hover:underline'>
-        Steward @{steward}
+        Steward <UserName username={steward} />
       </Link>
     ),
     closes,
@@ -90,7 +91,7 @@ export const MarketRow = ({ marketData }: { marketData: MarketRowData }) => {
 
   return (
     <li className='group relative flex items-center has-[h3_a:focus-visible]:z-10 has-[h3_a:focus-visible]:outline has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:-outline-offset-2 has-[h3_a:focus-visible]:outline-accent-fg gap-3 border-b border-border-subtle px-4 py-3.5 transition-colors duration-fast last:border-b-0 hover:bg-surface-2 sm:gap-4 sm:px-5'>
-      <Avatar emoji={creatorEmoji(creator)} name={creatorName} size={32} className='hidden self-start sm:inline-flex' />
+      <Avatar emoji={creatorEmoji(creator)} name={creator.displayname} size={32} className='hidden self-start sm:inline-flex' />
       <div className='min-w-0 flex-1'>
         <h3 className='text-title-sm font-semibold text-fg wrap-anywhere'>
           <Link

@@ -5,6 +5,7 @@ import { InlineAlert } from '../../components/trade/TradeFields';
 import { amendmentNumber, isGroupedAmendment } from './marketChanges';
 import { formatTimestamp } from './profileUtils';
 import type { AmendmentRow } from './marketChanges';
+import UserName from '../../components/users/UserName';
 
 export const ProfileDescriptionAmendmentCard = ({ amendment, status }: { amendment: AmendmentRow; status: string }) => {
   const previousAmendments = Array.isArray(amendment.previousApprovedAmendments) ? amendment.previousApprovedAmendments : [];
@@ -14,7 +15,7 @@ export const ProfileDescriptionAmendmentCard = ({ amendment, status }: { amendme
     <article className='space-y-3 rounded-2xl border border-border-subtle p-4'>
       <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-fg-muted'>
         <span className={CHIP_CLASS.neutral}>Amendment {amendmentNumber(amendment.version)}</span>
-        <span>Submitted by @{amendment.createdBy}</span>
+        <span>Submitted by <UserName username={amendment.createdBy} /></span>
         <span>{formatTimestamp(amendment.createdAt)}</span>
       </div>
       {isGroupedAmendment(amendment) && (
@@ -46,7 +47,7 @@ export const ProfileDescriptionAmendmentCard = ({ amendment, status }: { amendme
           {previousAmendments.map((previous) => (
             <div key={previous.id || previous.version} className='rounded-md bg-surface-2 px-3 py-2'>
               <p className='mb-1 text-caption text-fg-muted'>
-                Amendment {amendmentNumber(previous.version)} · approved by @{previous.approvedBy || 'admin'}
+                Amendment {amendmentNumber(previous.version)} · approved by <UserName username={previous.approvedBy} fallback='an admin' />
                 {previous.approvedAt ? `, ${formatTimestamp(previous.approvedAt)}` : ''}
               </p>
               <MarkdownLite>{previous.body}</MarkdownLite>

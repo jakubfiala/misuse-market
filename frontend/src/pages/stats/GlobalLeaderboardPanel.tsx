@@ -4,6 +4,7 @@ import { ActivityTable, Cell, Pager, UserLink } from '../../components/activity/
 import { ProfitAmount } from '../../components/layouts/activity/leaderboard/LeaderboardActivity';
 import { ComputePrompt, ReportingNotice, SectionHeader } from './StatsKit';
 import type { GlobalLeaderboardEntry } from '../../api/types';
+import { UserAvatar } from '../../components/users/UserName';
 
 const RANK_TONE: Record<number, string> = { 1: 'bg-warning/20 text-warning', 2: 'bg-surface-3 text-fg', 3: 'bg-no/15 text-no' };
 
@@ -68,7 +69,7 @@ export const GlobalLeaderboardPanel = ({
               </Cell>
               <Cell className='min-w-0'>
                 <span className='flex min-w-0 items-center gap-2.5'>
-                  <Avatar name={user.username} size={28} />
+                  <UserAvatar username={user.username} size={28} />
                   <UserLink username={user.username} className='min-w-0' />
                 </span>
               </Cell>

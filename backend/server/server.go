@@ -33,6 +33,7 @@ import (
 	"socialpredict/handlers/onboarding"
 	onboardinghttp "socialpredict/handlers/onboarding/http"
 	positionshandlers "socialpredict/handlers/positions"
+	"socialpredict/handlers/publicnames"
 	setuphandlers "socialpredict/handlers/setup"
 	statshandlers "socialpredict/handlers/stats"
 	usershandlers "socialpredict/handlers/users"
@@ -530,6 +531,8 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 
 	// handle private user stuff, display sensitive profile information to customize
 	router.Handle("/v0/onboarding/status", securityMiddleware(http.HandlerFunc(onboardingHandler.Status))).Methods("POST")
+	router.Handle("/v0/onboarding/nickname", securityMiddleware(http.HandlerFunc(onboardingHandler.Nickname))).Methods("POST")
+	router.Handle("/v0/users/public-names", securityMiddleware(publicnames.Handler(db))).Methods("GET")
 	router.Handle("/v0/onboarding/claim", securityMiddleware(http.HandlerFunc(onboardingHandler.Claim))).Methods("POST")
 	router.Handle("/v0/admin/onboarding-codes", securityMiddleware(http.HandlerFunc(onboardingHandler.AdminGenerate))).Methods("POST")
 	router.Handle("/v0/notifications", securityMiddleware(http.HandlerFunc(notificationsHandler.List))).Methods("GET")
