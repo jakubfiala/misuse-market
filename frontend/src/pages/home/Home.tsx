@@ -6,6 +6,8 @@ import { queryKeys } from '../../api/queryKeys';
 import Icon from '../../components/ui/Icon';
 import MarketCard, { MarketCardSkeleton, isOpen } from '../../components/markets/MarketCard';
 import { RailList } from '../../components/markets/FeaturedHero';
+import StonksBanner from '../../components/home/StonksBanner';
+import type { TickerItem } from '../../components/home/StonksBanner';
 import { useMarketFeed } from '../../components/markets/useMarketFeed';
 import { TopicTile, pct } from '../../components/markets/MarketKit';
 import { formatRelative } from '../../utils/format';
@@ -20,10 +22,10 @@ export const homeContentQuery = {
   staleTime: 5 * 60_000,
 };
 
-// A failed load falls back to the built-in hero.
+// Optional admin content; none (or a failed load) shows nothing.
 const useHomeContent = () => {
-  const { data, isPending, isError } = useQuery(homeContentQuery);
-  return { loading: isPending && !isError, html: data?.html || '' };
+  const { data } = useQuery(homeContentQuery);
+  return { html: data?.html || '' };
 };
 
 const SectionHead = ({ id, title, to, linkLabel }: { id: string; title: ReactNode; to?: string; linkLabel?: ReactNode }) => (
@@ -48,6 +50,17 @@ function Home() {
     () => open.filter((c) => c.closes).sort((a, b) => new Date(a.closes!).getTime() - new Date(b.closes!).getTime()).slice(0, 4).map((card) => ({ card, value: formatRelative(card.closes!) })),
     [open]
   );
+  // The banner's ticker tape: the trending markets, shortened, with their odds.
+  const tickers = useMemo<TickerItem[]>(
+    () => trending.slice(0, 12).map((card) => {
+      const title = card.title || 'Market';
+      const label = title.length > 32 ? `${title.slice(0, 31)}…` : title;
+      return card.kind === 'group'
+        ? { label, value: `${card.answerCount} answers`, up: true }
+        : { label, value: pct(card.p), up: card.p >= 0.5 };
+    }),
+    [trending]
+  );
   const topics = useMemo(() => {
     const counts = new Map<string, { topic: Topic; count: number }>();
     open.forEach((c) => {
@@ -61,19 +74,16 @@ function Home() {
 
   return (
     <div className='space-y-12'>
+      <StonksBanner tickers={tickers} />
       <div className='grid gap-8 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start'>
-        {content.loading ? (
-          <div className='h-80 animate-pulse rounded-3xl bg-surface-1' aria-hidden='true' />
-        ) : content.html ? (
-          // HTML comes from the admin CMS editor, which sanitises it server-side.
-          <div className='cms-content min-w-0' dangerouslySetInnerHTML={{ __html: content.html }} />
-        ) : (
-          <section className='rounded-3xl border border-border-subtle bg-surface-1 p-6 sm:p-8'>
-            <h1 className='page-title'>Forecast what happens next</h1>
-            <p className='mt-2 max-w-prose text-body text-fg-secondary'>Win big @ transmediale 2027</p>
-            <Link to='/markets' className='btn btn-primary btn-lg mt-6'>Browse markets</Link>
-          </section>
-        )}
+        <section aria-labelledby='home-trending' className='min-w-0'>
+          <SectionHead id='home-trending' title='Trending markets' to='/markets' linkLabel='All markets' />
+          <div className='grid gap-4 sm:grid-cols-2'>
+            {feed.loading
+              ? Array.from({ length: 4 }, (_, k) => <MarketCardSkeleton key={k} />)
+              : trending.slice(0, 8).map((card) => <MarketCard key={card.key} card={card} />)}
+          </div>
+        </section>
         <aside className='space-y-5' aria-label='Live markets'>
           <RailList
             title='Most traded'
@@ -85,14 +95,8 @@ function Home() {
         </aside>
       </div>
 
-      <section aria-labelledby='home-trending'>
-        <SectionHead id='home-trending' title='Trending markets' to='/markets' linkLabel='All markets' />
-        <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
-          {feed.loading
-            ? Array.from({ length: 4 }, (_, k) => <MarketCardSkeleton key={k} />)
-            : trending.slice(0, 8).map((card) => <MarketCard key={card.key} card={card} />)}
-        </div>
-      </section>
+      {/* Optional content from Admin → CMS → Home Page. HTML is sanitised server-side by the CMS editor. */}
+      {content.html && <div className='cms-content min-w-0' dangerouslySetInnerHTML={{ __html: content.html }} />}
 
       {topics.length > 0 && (
         <section aria-labelledby='home-topics'>
