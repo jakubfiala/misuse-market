@@ -18,7 +18,7 @@ function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <div className='flex min-h-dvh flex-col items-center justify-center bg-canvas p-6 text-center text-fg' role='alert' aria-live='assertive'>
       <h1 className='page-title mb-3'>Something went wrong</h1>
-      <p className='mb-8 max-w-md text-body text-fg-secondary'>We could not load this part of SocialPredict. Please try again.</p>
+      <p className='mb-8 max-w-md text-body text-fg-secondary'>We could not load this part of MisuseMarket. Please try again.</p>
       {showDiagnosticDetails && (
         <details className='mb-8 max-w-2xl text-left'>
           <summary className='cursor-pointer text-body-sm text-fg-muted'>Development error details</summary>

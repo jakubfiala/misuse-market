@@ -160,7 +160,7 @@ function SocialShareEditor() {
               value={settings.siteName}
               onChange={(e) => handleInputChange('siteName', e.target.value)}
               className='input'
-              placeholder='SocialPredict'
+              placeholder='MisuseMarket'
             />
           </div>
 
@@ -249,7 +249,7 @@ function SocialShareEditor() {
               value={settings.imageAlt}
               onChange={(e) => handleInputChange('imageAlt', e.target.value)}
               className='input'
-              placeholder='SocialPredict share card'
+              placeholder='MisuseMarket share card'
             />
           </div>
 
@@ -275,7 +275,7 @@ function SocialShareEditor() {
             </div>
             <div className='p-3'>
               <p className='text-caption text-fg-muted'>Public market card</p>
-              <p className='mt-1 font-semibold text-fg wrap-anywhere'>Example Market | {settings.siteName || 'SocialPredict'}</p>
+              <p className='mt-1 font-semibold text-fg wrap-anywhere'>Example Market | {settings.siteName || 'MisuseMarket'}</p>
               <p className='mt-1 text-body-sm text-fg-secondary wrap-anywhere'>{settings.defaultDescription || 'Prediction markets for the social web'}</p>
             </div>
           </div>

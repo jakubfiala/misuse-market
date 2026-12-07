@@ -12,8 +12,8 @@ const MarketDetails = () => {
 
   useDocumentMeta({
     title: details?.market?.questionTitle
-      ? `${details.market.questionTitle} | SocialPredict`
-      : 'SocialPredict',
+      ? `${details.market.questionTitle} | MisuseMarket`
+      : 'MisuseMarket',
     description: details
       ? `${Math.round(currentProbability * 100)}% probability · created by ${details.creator?.username || details.market.creatorUsername}`
       : undefined,
