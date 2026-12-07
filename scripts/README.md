@@ -5,6 +5,7 @@ This directory contains example prediction markets and scripts to populate the S
 ## Files
 
 - `example_markets.sql` - SQL file containing 10 example prediction markets
+- `example_transmediale_markets.sql` - 12 markets about the transmediale RFC 40 festival (Berlin, January 2027), tagged `transmediale`. Load with `./scripts/populate_markets.sh example_transmediale_markets.sql`
 - `populate_markets.sh` - Bash script to populate markets via SQL
 - `README.md` - This file
 
