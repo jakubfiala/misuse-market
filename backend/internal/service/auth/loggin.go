@@ -168,6 +168,12 @@ func findUserByUsername(ctx context.Context, users LoginUserRepository, username
 	return *user, nil
 }
 
+// IssueToken signs a session token for a user authenticated by other means than
+// the login form, such as claiming an onboarding card.
+func IssueToken(username string, jwtKey []byte) (string, error) {
+	return generateJWT(username, jwtKey)
+}
+
 func generateJWT(username string, jwtKey []byte) (string, error) {
 	if len(jwtKey) == 0 {
 		return "", fmt.Errorf("missing JWT signing key")

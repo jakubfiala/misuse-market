@@ -5,6 +5,7 @@ import MarketDiscoveryLayoutEditor from './MarketDiscoveryLayoutEditor';
 import ReportingVisibilityEditor from './ReportingVisibilityEditor';
 import SocialShareEditor from './SocialShareEditor';
 import CommentModeration from './CommentModeration';
+import GuestCards from './GuestCards';
 
 function CmsDashboard() {
   const tabsData = [
@@ -27,6 +28,10 @@ function CmsDashboard() {
     {
       label: 'Comments',
       content: <CommentModeration />,
+    },
+    {
+      label: 'Guest cards',
+      content: <GuestCards />,
     },
   ];
 

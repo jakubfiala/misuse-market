@@ -124,6 +124,9 @@ x-route-family-migration-matrix:
     - family: auth
       paths:
         - /v0/login
+        - /v0/onboarding/status
+        - /v0/onboarding/claim
+        - /v0/admin/onboarding-codes
       success_contract: JSON `{ok:true,result}`
       failure_contract: ReasonResponse
       migration_state: envelope_based
@@ -369,6 +372,161 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OperationalStatus'
+
+  /v0/onboarding/status:
+    post:
+      tags: [Auth]
+      operationId: getOnboardingCodeStatus
+      summary: Check a guest card code
+      description: >
+        Public. Returns the username a printed guest card belongs to and whether it has
+        been claimed. The code is sent in the body so it stays out of request logs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingCodeRequest'
+      responses:
+        '200':
+          description: Card found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingStatusEnvelopeResponse'
+        '400':
+          description: Invalid request body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Unknown code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to check the code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/onboarding/claim:
+    post:
+      tags: [Auth]
+      operationId: claimOnboardingCode
+      summary: Claim a guest card
+      description: >
+        Public. Creates the card's account with the guest's chosen nickname, emoji and
+        password, and returns a session like /v0/login. No email or other personal data
+        is collected. Each card can be claimed once. Uses the general rate limit rather
+        than the login limit, because guests at a venue share one IP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingClaimRequest'
+      responses:
+        '201':
+          description: Account created and logged in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Invalid body, or a rejected field; details.field names it (displayName, personalEmoji, password).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Unknown code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '409':
+          description: Card already claimed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to create the account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/admin/onboarding-codes:
+    post:
+      tags: [Auth]
+      operationId: generateOnboardingCodes
+      summary: Generate guest cards
+      description: >
+        Creates up to 2000 guest cards with usernames guest0001, guest0002, ... continuing
+        after earlier batches. Codes are returned only in this response; the database
+        keeps only their hashes.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingGenerateRequest'
+      responses:
+        '201':
+          description: Cards created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingCardsEnvelopeResponse'
+        '400':
+          description: Count outside 1-2000.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Authentication failed or token invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Admin privileges required or password change is still required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to create cards.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
 
   /v0/login:
     post:
@@ -6948,6 +7106,57 @@ components:
           type: string
           example: Password changed successfully
       required: [message]
+
+    OnboardingCodeRequest:
+      type: object
+      properties:
+        code: {type: string}
+      required: [code]
+
+    OnboardingClaimRequest:
+      type: object
+      properties:
+        code: {type: string}
+        displayName: {type: string, minLength: 1, maxLength: 50}
+        personalEmoji: {type: string, minLength: 1, maxLength: 20}
+        password: {type: string, minLength: 8, maxLength: 128, description: "Must contain an uppercase letter, a lowercase letter and a digit."}
+      required: [code, displayName, personalEmoji, password]
+
+    OnboardingGenerateRequest:
+      type: object
+      properties:
+        count: {type: integer, minimum: 1, maximum: 2000}
+      required: [count]
+
+    OnboardingStatusEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            username: {type: string}
+            claimed: {type: boolean}
+          required: [username, claimed]
+      required: [ok, result]
+
+    OnboardingCardsEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: array
+          items:
+            type: object
+            properties:
+              username: {type: string}
+              code: {type: string}
+            required: [username, code]
+      required: [ok, result]
 
     LoginResponse:
       type: object

@@ -15,6 +15,7 @@ import Style from '../pages/style/Style';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import NotFound from '../pages/notfound/NotFound';
 import Notifications from '../pages/notifications/Notifications';
+import Onboard from '../pages/onboard/Onboard';
 import useFrontendConfig from '../hooks/useFrontendConfig';
 
 const AppRoutes = () => {
@@ -108,6 +109,7 @@ const AppRoutes = () => {
           <Navigate replace to='/' />
         )
       } />
+      <Route path='/onboard' element={<Onboard />} />
       <Route path='/notifications' element={
         !isLoggedIn ? (
           <Navigate replace to='/' />

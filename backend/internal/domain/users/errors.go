@@ -34,6 +34,8 @@ var (
 	ErrUserNotFound UserError = newDomainError("user not found")
 	// ErrUserAlreadyExists indicates that a create request conflicts with an existing user.
 	ErrUserAlreadyExists UserError = newDomainError("user already exists")
+	// ErrDisplayNameTaken indicates that another user already has the requested display name.
+	ErrDisplayNameTaken UserError = newDomainError("display name already taken")
 	// ErrInvalidCredentials indicates that password verification failed.
 	ErrInvalidCredentials UserError = newDomainError("invalid credentials")
 	// ErrInsufficientBalance indicates that the user would exceed allowed debt.

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { unreadCountQuery } from '../../api/notificationsApi';
+import { privateProfileQuery } from '../../api/userQueries';
 import Icon from '../ui/Icon';
 import BrandMark from './BrandMark';
 import ThemeSwitcher from './ThemeSwitcher';
@@ -106,11 +107,19 @@ const MenuLink = ({ item, onNavigate }: { item: NavItem; onNavigate?: () => void
   </li>
 );
 
+// Up to two initials ("Lucky Duck" -> "LD"); Array.from keeps emoji and accented letters whole.
+export const initialsFor = (name: string) =>
+  name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => Array.from(word)[0]).join('').toUpperCase() || '?';
+
 // Account and overflow menu: profile, governance tools, theme, sign out. On phones it also carries
 // the destinations that are not in the bottom bar, and on tablets the ones the top bar hides.
 const AccountMenu = () => {
   const nav = useNavigation();
-  const { isLoggedIn, username, usertype, primary, admin, mobileTabs, logout, changePasswordNeeded, pendingReviewCount } = nav;
+  const { isLoggedIn, username, token, usertype, primary, admin, mobileTabs, logout, changePasswordNeeded, pendingReviewCount } = nav;
+  // Same cache entry the auth provider fills on login; the username stands in until it arrives.
+  const { data: profile } = useQuery({ ...privateProfileQuery(username, token), enabled: Boolean(isLoggedIn && username && token) });
+  const displayName = profile?.displayname || username || '';
+  const initials = initialsFor(displayName);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -153,12 +162,12 @@ const AccountMenu = () => {
         onClick={() => setOpen((o) => !o)}
         aria-controls='account-panel'
         aria-expanded={open}
-        aria-label={isLoggedIn ? `Account menu for ${username}` : 'Menu'}
+        aria-label={isLoggedIn ? `Account menu for ${displayName}` : 'Menu'}
         className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full text-body-sm font-bold uppercase transition-colors ${
           isLoggedIn ? 'bg-surface-3 text-fg hover:bg-border-subtle' : 'text-fg-secondary hover:bg-surface-2 hover:text-fg'
         }`}
       >
-        {isLoggedIn ? String(username || '?').slice(0, 1) : <Icon name='menu' size={20} />}
+        {isLoggedIn ? initials : <Icon name='menu' size={20} />}
         {pendingReviewCount > 0 && <span className='absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-accent' aria-hidden='true' />}
       </button>
       {open && (
@@ -170,10 +179,11 @@ const AccountMenu = () => {
           {isLoggedIn && (
             <div className='flex items-center gap-3 border-b border-border-subtle px-3 pb-3 pt-2'>
               <span className='inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-body-sm font-bold uppercase text-on-accent' aria-hidden='true'>
-                {String(username || '?').slice(0, 1)}
+                {initials}
               </span>
               <div className='min-w-0'>
-                <p className='truncate text-body-sm font-semibold text-fg'>@{username}</p>
+                <p className='truncate text-body-sm font-semibold text-fg'>{displayName}</p>
+                <p className='truncate text-caption text-fg-muted'>Login: <span className='font-mono'>{username}</span></p>
                 <p className='text-caption text-fg-muted'>{isAdmin ? 'Administrator' : usertype === 'MODERATOR' ? 'Moderator' : 'Member'}</p>
               </div>
             </div>

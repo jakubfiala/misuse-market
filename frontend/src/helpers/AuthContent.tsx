@@ -24,6 +24,8 @@ export interface AuthContextValue extends Omit<AuthState, 'token'> {
     token?: string | null;
     setUsername?: (username: string) => void;
     login: (username: string, password: string) => Promise<LoginResult> | void;
+    // Stores a session issued by another endpoint than /v0/login (onboarding).
+    startSession?: (authData: LoginResponse) => void;
     logout: () => void;
 }
 
@@ -139,6 +141,18 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     }, []);
 
+    const startSession = (authData: LoginResponse) => {
+        authStorage.saveLogin(authData);
+        setAuthState({
+            isLoggedIn: true,
+            token: authData.token,
+            username: authData.username,
+            usertype: authData.usertype,
+            moderatorStatus: authData.moderatorStatus,
+            changePasswordNeeded: authData.mustChangePassword,
+        });
+    };
+
     const login = async (username: string, password: string): Promise<LoginResult> => {
         try {
             const authData = await apiRequest<LoginResponse>('/v0/login', {
@@ -151,15 +165,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
                 reasonMessages: loginReasonMessages,
             });
 
-            authStorage.saveLogin(authData);
-            setAuthState({
-                isLoggedIn: true,
-                token: authData.token,
-                username: authData.username,
-                usertype: authData.usertype,
-                moderatorStatus: authData.moderatorStatus,
-                changePasswordNeeded: authData.mustChangePassword,
-            });
+            startSession(authData);
             return { success: true, mustChangePassword: authData.mustChangePassword };
         } catch (error) {
             console.error('Login error:', error);
@@ -183,7 +189,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ ...authState, login, logout }}>
+        <AuthContext.Provider value={{ ...authState, login, logout, startSession }}>
             {children}
         </AuthContext.Provider>
     );

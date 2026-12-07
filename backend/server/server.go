@@ -30,6 +30,8 @@ import (
 	metricshandlers "socialpredict/handlers/metrics"
 	"socialpredict/handlers/notifications"
 	notificationshttp "socialpredict/handlers/notifications/http"
+	"socialpredict/handlers/onboarding"
+	onboardinghttp "socialpredict/handlers/onboarding/http"
 	positionshandlers "socialpredict/handlers/positions"
 	setuphandlers "socialpredict/handlers/setup"
 	statshandlers "socialpredict/handlers/stats"
@@ -445,6 +447,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 		return fallback
 	}
 
+	onboardingHandler := onboardinghttp.NewHandler(onboarding.NewService(db, usersService), authService, securityConfig.JWTSigningKey)
 	notificationsSvc := notifications.NewService(db)
 	marketsHandler.SetResolutionNotifier(notificationsSvc)
 	notificationsHandler := notificationshttp.NewHandler(notificationsSvc, authService)
@@ -523,6 +526,9 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/users/{username}/owned-markets", securityMiddleware(marketshandlers.ListUserOwnedMarketsHandler(marketsService, authService))).Methods("GET")
 
 	// handle private user stuff, display sensitive profile information to customize
+	router.Handle("/v0/onboarding/status", securityMiddleware(http.HandlerFunc(onboardingHandler.Status))).Methods("POST")
+	router.Handle("/v0/onboarding/claim", securityMiddleware(http.HandlerFunc(onboardingHandler.Claim))).Methods("POST")
+	router.Handle("/v0/admin/onboarding-codes", securityMiddleware(http.HandlerFunc(onboardingHandler.AdminGenerate))).Methods("POST")
 	router.Handle("/v0/notifications", securityMiddleware(http.HandlerFunc(notificationsHandler.List))).Methods("GET")
 	router.Handle("/v0/notifications/unread-count", securityMiddleware(http.HandlerFunc(notificationsHandler.UnreadCount))).Methods("GET")
 	router.Handle("/v0/notifications/read-all", securityMiddleware(http.HandlerFunc(notificationsHandler.MarkAllRead))).Methods("POST")

@@ -103,13 +103,22 @@ func (r *GormRepository) UpdateBalance(ctx context.Context, username string, new
 func (r *GormRepository) Create(ctx context.Context, user *dusers.User) error {
 	dbUser := r.domainToModel(user)
 
-	result := r.db.WithContext(ctx).Create(&dbUser)
-	if result.Error != nil {
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(&dbUser).Error; err != nil {
+			return err
+		}
+		// GORM skips zero values on insert, so a false flag would get the column default (true).
+		if !user.MustChangePassword {
+			return tx.Model(&dbUser).Update("must_change_password", false).Error
+		}
+		return nil
+	})
+	if err != nil {
 		// Check for unique constraint violations
-		if errors.Is(result.Error, gorm.ErrDuplicatedKey) {
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
 			return dusers.ErrUserAlreadyExists
 		}
-		return result.Error
+		return err
 	}
 
 	// Update the domain model with the generated ID
