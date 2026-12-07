@@ -302,6 +302,11 @@ func TestServerReportingVisibilityCanRequireLoginForAggregateRoutes(t *testing.T
 func TestServerServesPublicMarketShareShell(t *testing.T) {
 	t.Setenv("JWT_SIGNING_KEY", "test-secret-key")
 	t.Setenv("PUBLIC_BASE_URL", "https://kconfs.com")
+	frontend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><head><title>App</title><script type="module" crossorigin src="/assets/index-AbC123.js"></script></head><body></body></html>`))
+	}))
+	defer frontend.Close()
+	t.Setenv("SHARE_FRONTEND_INDEX_URL", frontend.URL+"/")
 
 	db := modelstesting.NewFakeDB(t)
 	seedServerTestData(t, db)
@@ -322,7 +327,7 @@ func TestServerServesPublicMarketShareShell(t *testing.T) {
 	for _, want := range []string{
 		`<meta property="og:title"`,
 		`<meta property="og:url" content="https://kconfs.com/markets/1" />`,
-		`<script type="module" crossorigin src="/assets/index.js"></script>`,
+		`<script type="module" crossorigin src="/assets/index-AbC123.js"></script>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("share shell missing %q in body:\n%s", want, body)

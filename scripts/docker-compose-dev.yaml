@@ -32,6 +32,8 @@ services:
       DB_NAME: ${POSTGRES_DATABASE}
       STARTUP_WRITER: "${STARTUP_WRITER:-true}"
       SOCIAL_SHARE_UPLOAD_DIR: "/data/socialpredict/uploads/social-share"
+      # Market share pages wrap the frontend's index.html; in dev that is the Vite server.
+      SHARE_FRONTEND_INDEX_URL: "http://frontend:5173/"
     env_file:
       - ../.env
     ports:

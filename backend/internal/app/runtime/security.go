@@ -38,6 +38,9 @@ type ShareConfig struct {
 	PublicBaseURL   string
 	DefaultImageURL string
 	SiteName        string
+	// FrontendIndexURL is where the backend fetches the frontend's index.html for
+	// market share pages, over the internal network.
+	FrontendIndexURL string
 }
 
 // LoadSecurityConfigFromEnv validates and freezes deployment-sensitive security settings.
@@ -71,9 +74,10 @@ func LoadSecurityConfigFromEnv() (SecurityConfig, error) {
 		},
 		Headers: headers,
 		Share: ShareConfig{
-			PublicBaseURL:   publicBaseURL(),
-			DefaultImageURL: strings.TrimSpace(os.Getenv("SHARE_DEFAULT_IMAGE_URL")),
-			SiteName:        getRuntimeStringEnv("SHARE_SITE_NAME", "SocialPredict"),
+			PublicBaseURL:    publicBaseURL(),
+			DefaultImageURL:  strings.TrimSpace(os.Getenv("SHARE_DEFAULT_IMAGE_URL")),
+			SiteName:         getRuntimeStringEnv("SHARE_SITE_NAME", "SocialPredict"),
+			FrontendIndexURL: getRuntimeStringEnv("SHARE_FRONTEND_INDEX_URL", "http://frontend/"),
 		},
 		RateLimit: rateLimit,
 	}, nil

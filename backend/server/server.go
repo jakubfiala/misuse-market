@@ -453,8 +453,10 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	notificationsHandler := notificationshttp.NewHandler(notificationsSvc, authService)
 	commentsHandler := commentshttp.NewHandler(comments.NewService(db, notificationsSvc), authService)
 
+	frontendIndex := marketshandlers.NewFrontendIndex(securityConfig.Share.FrontendIndexURL, &http.Client{Timeout: 3 * time.Second})
+
 	// Markets routes - using new Handler instance
-	router.Handle("/markets/{id:[0-9]+}", securityMiddleware(marketshandlers.MarketShareShellHandler(marketsService, shareMetadataConfig(securityConfig.Share), socialShareConfigProvider))).Methods("GET")
+	router.Handle("/markets/{id:[0-9]+}", securityMiddleware(marketshandlers.MarketShareShellHandler(marketsService, frontendIndex, shareMetadataConfig(securityConfig.Share), socialShareConfigProvider))).Methods("GET")
 	router.Handle("/v0/markets", securityMiddleware(http.HandlerFunc(marketsHandler.ListMarkets))).Methods("GET")
 	router.Handle("/v0/read/market-discovery/{slug}", securityMiddleware(http.HandlerFunc(marketDiscoveryReadModelHandler.Get))).Methods("GET")
 	router.Handle("/v0/markets", securityMiddleware(http.HandlerFunc(marketsHandler.CreateMarket))).Methods("POST")
