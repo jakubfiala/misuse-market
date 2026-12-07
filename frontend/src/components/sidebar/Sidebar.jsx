@@ -157,7 +157,6 @@ const Sidebar = () => {
         {isActiveModerator && <TopLink to='/profile?tab=Markets'>My reviews</TopLink>}
         <TopLink to='/reports'>Reports</TopLink>
         <TopLink to='/stats'>{isAdmin ? 'System stats' : 'Leaderboard'}</TopLink>
-        <TopLink to='/about'>How it works</TopLink>
       </>
     );
   };
@@ -216,7 +215,7 @@ const Sidebar = () => {
       <header id='sidebar' className='sticky top-0 z-40 border-b border-white/[0.06] bg-[#06060f]/55 backdrop-blur-xl backdrop-saturate-150'>
         <div className='mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6'>
           <Link to='/' className='flex shrink-0 items-center gap-2 text-white no-underline'>
-            <span className='text-gradient hidden text-lg font-bold tracking-tight sm:inline'>MisuseMarket</span>
+            <span className='text-gradient text-lg font-bold tracking-tight sm:inline'>MisuseMarket</span>
           </Link>
 
           <HeaderSearch className='mx-2 hidden max-w-md flex-1 md:block' />
