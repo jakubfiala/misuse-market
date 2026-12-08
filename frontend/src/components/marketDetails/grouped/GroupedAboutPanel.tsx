@@ -13,6 +13,8 @@ interface GroupedAboutPanelProps {
   answerCount: number;
   volume: number;
   dust: number;
+  // The public edit history.
+  textTools?: ReactNode;
 }
 
 const Fact = ({ label, children }: { label: ReactNode; children?: ReactNode }) => (
@@ -22,9 +24,10 @@ const Fact = ({ label, children }: { label: ReactNode; children?: ReactNode }) =
   </div>
 );
 
-export const GroupedAboutPanel = ({ description, amendments, createdAt, closeDate, closed, answerCount, volume, dust }: GroupedAboutPanelProps) => (
+export const GroupedAboutPanel = ({ description, amendments, createdAt, closeDate, closed, answerCount, volume, dust, textTools }: GroupedAboutPanelProps) => (
   <section className={`${PANEL} space-y-6 p-5 sm:p-6`}>
     <MarketAbout description={description} amendments={amendments} canAmend={false} />
+    {textTools}
     <dl className='grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border-subtle pt-5 sm:grid-cols-4'>
       <Fact label='Created'>{createdAt ? formatDate(createdAt) : '—'}</Fact>
       <Fact label={closed ? 'Closed' : 'Closes'}>{closeDate ? formatDate(closeDate) : '—'}</Fact>

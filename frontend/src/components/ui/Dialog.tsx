@@ -137,7 +137,7 @@ const Dialog = ({
           </button>
         </div>
         <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 sm:px-6 sm:pb-6'>{children}</div>
-        {footer && <div className='border-t border-border-subtle px-5 py-3 pb-safe'>{footer}</div>}
+        {footer && <div className='border-t border-border-subtle px-5 py-3 pb-3'>{footer}</div>}
       </div>
     </div>,
     portalTarget()

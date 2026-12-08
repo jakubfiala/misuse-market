@@ -12,6 +12,7 @@ import GroupedMarketDetailsLayout from './GroupedMarketDetailsLayout';
 import MarketAbout from './MarketAbout';
 import { MarketTradeBar, TradeSheet } from './MarketTradeBar';
 import CommentsSection from '../comments/CommentsSection';
+import MarketEditHistory, { EditMarketButton } from './MarketEdits';
 import { ClosedTicket, DetailHeader, PANEL, RelatedMarkets, TicketCard, useRelated, useTradeIntent } from './DetailKit';
 import { CoinAmount, statusFor } from '../ui/Market';
 import { PointChange, changeOver, historyFromDetails, pct } from '../markets/MarketKit';
@@ -119,6 +120,8 @@ function MarketDetailsTable({
   const isOpen = (!safeMarket.isResolved && safeMarket.resolutionDateTime && new Date(safeMarket.resolutionDateTime) > new Date()) as boolean;
   const isSteward = Boolean(username) && String(username).trim() === String(stewardUsername || '').trim();
   const canResolve = !safeMarket.isResolved && isSteward && Boolean(token);
+  // Mirrors the server's rule; the server checks again.
+  const canEditText = Boolean(isLoggedIn && token && username && username === creatorUsername && usertype === 'MODERATOR' && moderatorStatus === 'active' && !safeMarket.isResolved);
   const canAmend = (
     isLoggedIn &&
     token &&
@@ -146,6 +149,7 @@ function MarketDetailsTable({
             creatorEmoji={creatorEmoji(safeCreator)}
             creatorDisplayName={safeCreator.displayName}
             steward={stewardUsername}
+            actions={canEditText && <EditMarketButton type='market' id={marketId} title={safeMarket.questionTitle ?? ''} description={safeMarket.description ?? ''} token={token} />}
           />
 
           <ResolutionAlert isResolved={safeMarket.isResolved} resolutionResult={safeMarket.resolutionResult} market={safeMarket} />
@@ -177,6 +181,7 @@ function MarketDetailsTable({
 
           <section className={`${PANEL} space-y-6 p-5 sm:p-6`}>
             <MarketAbout description={safeMarket.description ?? ''} amendments={descriptionAmendments} canAmend={canAmend} token={token} marketId={marketId} />
+            <MarketEditHistory type='market' id={marketId} />
             <dl className='grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border-subtle pt-5 sm:grid-cols-4'>
               <Fact label='Created'>{safeMarket.createdAt ? formatDate(safeMarket.createdAt) : '—'}</Fact>
               <Fact label={safeMarket.isResolved ? 'Closed' : 'Closes'}>{safeMarket.resolutionDateTime ? formatDate(safeMarket.resolutionDateTime) : '—'}</Fact>

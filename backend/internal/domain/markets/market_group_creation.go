@@ -267,3 +267,9 @@ func truncateRunes(value string, max int) string {
 	}
 	return string(runes[:max])
 }
+
+// MarketGroupChildText is the title and description an answer's child market derives from
+// its group, so editing a group can regenerate them exactly as creation did.
+func MarketGroupChildText(groupTitle, groupDescription, answerLabel string) (string, string) {
+	return buildMarketGroupChildTitle(groupTitle, answerLabel), buildMarketGroupChildDescription(groupDescription, answerLabel)
+}

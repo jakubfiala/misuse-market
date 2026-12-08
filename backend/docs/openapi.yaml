@@ -174,6 +174,8 @@ x-route-family-migration-matrix:
         - /v0/markets/{id}/leaderboard
         - /v0/markets/{id}/projection
         - /v0/markets/{id}/comments
+        - /v0/markets/{id}/edits
+        - /v0/market-groups/{id}/edits
         - /v0/market-groups/{id}/comments
         - /v0/comments/counts
         - /v0/market-tags
@@ -995,6 +997,81 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '404':
           description: Market group not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    patch:
+      tags: [Markets]
+      operationId: editMarketGroupText
+      summary: Edit the market group's title and description
+      description: >
+        Only the market group's creator, while an active moderator, can edit it, and not once it has
+        resolved. Edits apply immediately and each one is kept in the public edit history.
+        The group's answer markets get their text regenerated from it. This private action route is blocked with PASSWORD_CHANGE_REQUIRED when the
+        caller must change their password.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market group.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketTextEditRequest'
+      responses:
+        '200':
+          description: Saved; returns the stored (sanitised) text.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketTextEnvelopeResponse'
+        '400':
+          description: Invalid body, or the title or description breaks the market creation rules.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not the creator, not an active moderator, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Market group not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '409':
+          description: Already resolved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to save.
           content:
             application/json:
               schema:
@@ -2157,6 +2234,81 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Unexpected server error while fetching market details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    patch:
+      tags: [Markets]
+      operationId: editMarketText
+      summary: Edit the market's title and description
+      description: >
+        Only the market's creator, while an active moderator, can edit it, and not once it has
+        resolved. Edits apply immediately and each one is kept in the public edit history.
+        This private action route is blocked with PASSWORD_CHANGE_REQUIRED when the
+        caller must change their password.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarketTextEditRequest'
+      responses:
+        '200':
+          description: Saved; returns the stored (sanitised) text.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketTextEnvelopeResponse'
+        '400':
+          description: Invalid body, or the title or description breaks the market creation rules.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not the creator, not an active moderator, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Market not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '409':
+          description: Already resolved, or an answer market of a group (edit the group).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to save.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
           content:
             application/json:
               schema:
@@ -5369,6 +5521,47 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
+  /v0/markets/{id}/edits:
+    get:
+      tags: [Markets]
+      operationId: getMarketEditHistory
+      summary: Edit history of a market
+      description: Public. Every direct title and description edit of the market, newest first, with the old and new text.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: History returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketEditListEnvelopeResponse'
+        '400':
+          description: Invalid identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load the history.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
   /v0/markets/{id}/comments:
     get:
       tags: [Comments]
@@ -5477,6 +5670,47 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Failed to create comment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/market-groups/{id}/edits:
+    get:
+      tags: [Markets]
+      operationId: getMarketGroupEditHistory
+      summary: Edit history of a market group
+      description: Public. Every direct title and description edit of the market group, newest first, with the old and new text.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market group.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: History returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketEditListEnvelopeResponse'
+        '400':
+          description: Invalid identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load the history.
           content:
             application/json:
               schema:
@@ -7067,6 +7301,50 @@ components:
           properties:
             count: {type: integer, format: int64}
           required: [count]
+      required: [ok, result]
+
+    MarketTextEditRequest:
+      type: object
+      properties:
+        questionTitle: {type: string, minLength: 1, maxLength: 160}
+        description: {type: string, maxLength: 2000}
+      required: [questionTitle, description]
+
+    MarketTextEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            questionTitle: {type: string}
+            description: {type: string}
+          required: [questionTitle, description]
+      required: [ok, result]
+
+    MarketEditListEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer, format: int64}
+              targetType: {type: string, enum: [market, group]}
+              targetId: {type: integer, format: int64}
+              editedBy: {type: string}
+              oldTitle: {type: string}
+              newTitle: {type: string}
+              oldDescription: {type: string}
+              newDescription: {type: string}
+              createdAt: {type: string, format: date-time}
+            required: [id, targetType, targetId, editedBy, oldTitle, newTitle, oldDescription, newDescription, createdAt]
       required: [ok, result]
 
     CommentCountsEnvelopeResponse:

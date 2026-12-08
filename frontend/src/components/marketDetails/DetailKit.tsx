@@ -33,6 +33,8 @@ interface DetailHeaderProps {
   creatorEmoji?: string | null;
   creatorDisplayName?: string | null;
   steward?: string | null;
+  // Extra buttons beside Share, e.g. the creator's edit button.
+  actions?: ReactNode;
 }
 
 export const PANEL = 'rounded-3xl border border-border-subtle bg-surface-1';
@@ -70,7 +72,7 @@ const ShareButton = ({ title }: { title: string }) => {
   );
 };
 
-export const DetailHeader = ({ topic, title, status, tags = [], volume, traders, closes, isOpen, isResolved, creator, creatorEmoji, creatorDisplayName, steward }: DetailHeaderProps) => (
+export const DetailHeader = ({ topic, title, status, tags = [], volume, traders, closes, isOpen, isResolved, creator, creatorEmoji, creatorDisplayName, steward, actions }: DetailHeaderProps) => (
   <header>
     <nav aria-label='Breadcrumb' className='mb-4'>
       <ol className='flex items-center gap-1.5 text-body-sm text-fg-muted'>
@@ -116,7 +118,10 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
           <StewardTag username={steward} creatorUsername={creator} />
         </div>
       </div>
-      <ShareButton title={title} />
+      <div className='flex shrink-0 items-start gap-1'>
+        {actions}
+        <ShareButton title={title} />
+      </div>
     </div>
   </header>
 );

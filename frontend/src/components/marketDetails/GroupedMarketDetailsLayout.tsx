@@ -43,6 +43,7 @@ import { groupDataQuery } from './grouped/groupDataQuery';
 import { GroupedResolutionAlert } from './grouped/GroupedResolutionAlert';
 import { GroupedTradePanel } from './grouped/GroupedTradePanel';
 import { GroupedAboutPanel } from './grouped/GroupedAboutPanel';
+import MarketEditHistory, { EditMarketButton } from './MarketEdits';
 import { GroupedChancePanel } from './grouped/GroupedChancePanel';
 import { GroupedStewardPanel } from './grouped/GroupedStewardPanel';
 import { useGroupAnswerStats } from './grouped/useGroupAnswerStats';
@@ -240,6 +241,12 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
             creatorEmoji={emojiFor(groupCreator)}
             creatorDisplayName={groupCreator.displayname}
             steward={groupStewardUsername}
+            actions={
+              // Mirrors the server's rule; the server checks again.
+              isLoggedIn && token && username && username === creatorUsername && isActiveModerator && lifecycle !== 'resolved' && (
+                <EditMarketButton type='group' id={groupId} title={group.questionTitle || ''} description={group.description || ''} token={token} />
+              )
+            }
           />
 
           <GroupedResolutionAlert summary={resolutionSummary} />
@@ -282,6 +289,7 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
             answerCount={sortedAnswers.length}
             volume={aggregate.volume}
             dust={aggregate.dust}
+            textTools={<MarketEditHistory type='group' id={groupId} />}
           />
 
           <section aria-label='Activity'>

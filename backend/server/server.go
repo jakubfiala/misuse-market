@@ -26,6 +26,8 @@ import (
 	cmssocialhttp "socialpredict/handlers/cms/socialshare/http"
 	"socialpredict/handlers/comments"
 	commentshttp "socialpredict/handlers/comments/http"
+	"socialpredict/handlers/marketedits"
+	marketeditshttp "socialpredict/handlers/marketedits/http"
 	marketshandlers "socialpredict/handlers/markets"
 	metricshandlers "socialpredict/handlers/metrics"
 	"socialpredict/handlers/notifications"
@@ -449,6 +451,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	}
 
 	onboardingHandler := onboardinghttp.NewHandler(onboarding.NewService(db, usersService), authService, securityConfig.JWTSigningKey)
+	marketEditsHandler := marketeditshttp.NewHandler(marketedits.NewService(db, requestSecurityService), authService)
 	notificationsSvc := notifications.NewService(db)
 	marketsHandler.SetResolutionNotifier(notificationsSvc)
 	notificationsHandler := notificationshttp.NewHandler(notificationsSvc, authService)
@@ -502,6 +505,10 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/markets/{id}", securityMiddleware(http.HandlerFunc(marketsHandler.GetDetails))).Methods("GET")
 	router.Handle("/v0/markets/{id}/resolve", securityMiddleware(http.HandlerFunc(marketsHandler.ResolveMarket))).Methods("POST")
 	router.Handle("/v0/markets/{id}/description-amendments", privateActionMiddleware(http.HandlerFunc(marketsHandler.ProposeDescriptionAmendment))).Methods("POST")
+	router.Handle("/v0/markets/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_text_edited", http.HandlerFunc(marketEditsHandler.EditMarket)))).Methods("PATCH")
+	router.Handle("/v0/market-groups/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_text_edited", http.HandlerFunc(marketEditsHandler.EditGroup)))).Methods("PATCH")
+	router.Handle("/v0/markets/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.MarketHistory))).Methods("GET")
+	router.Handle("/v0/market-groups/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.GroupHistory))).Methods("GET")
 	router.Handle("/v0/markets/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForMarket))).Methods("GET")
 	router.Handle("/v0/markets/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForMarket))).Methods("POST")
 	router.Handle("/v0/market-groups/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForGroup))).Methods("GET")
