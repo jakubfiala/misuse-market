@@ -9,6 +9,8 @@ import UserName from '../users/UserName';
 import Dialog from '../ui/Dialog';
 import Icon from '../ui/Icon';
 import { formatDateTime } from '../../utils/format';
+import { setTargetTags, staffTagKeys, targetTagsQuery } from '../../api/staffTagsApi';
+import TagInput from '../tags/TagInput';
 
 type Target = 'market' | 'group';
 
@@ -74,33 +76,53 @@ interface EditMarketButtonProps {
   title: string;
   description: string;
   token?: string | null;
+  // The market's creator, as an active moderator, while unresolved (the server checks again).
+  canEditText: boolean;
+  // Admins and active moderators.
+  canTag: boolean;
 }
 
-// Header button for the creator (the page decides who: the market's creator, as an active
-// moderator, while unresolved; the server checks again). Opens the edit form in a dialog.
-export const EditMarketButton = ({ type, id, title, description, token }: EditMarketButtonProps) => {
+const sameTags = (a: string[], b: string[]) => a.length === b.length && a.every((t) => b.includes(t));
+
+// Header button that opens the edit dialog: title and description for the creator, tags for staff.
+export const EditMarketButton = ({ type, id, title, description, token, canEditText, canTag }: EditMarketButtonProps) => {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftDescription, setDraftDescription] = useState(description);
+  const savedTags = useQuery(targetTagsQuery(type, id, token, canTag && open));
+  const [draftTags, setDraftTags] = useState<string[] | null>(null);
+  const tags = draftTags ?? savedTags.data ?? [];
+
+  const textChanged = canEditText && !(draftTitle.trim() === title.trim() && draftDescription.trim() === description.trim());
+  const tagsChanged = canTag && draftTags !== null && !sameTags(draftTags, savedTags.data ?? []);
+
   const save = useMutation({
-    mutationFn: () => authenticatedApiRequest(basePath(type, id), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questionTitle: draftTitle.trim(), description: draftDescription.trim() }),
-      authToken: token,
-      fallbackMessage: 'Unable to save the changes.',
-      reasonMessages: {
-        AUTHORIZATION_DENIED: 'Only the market’s creator, as an active moderator, can edit it.',
-        INVALID_STATE: 'This market can’t be edited any more.',
-      },
-    }),
+    mutationFn: async () => {
+      if (textChanged) {
+        await authenticatedApiRequest(basePath(type, id), {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ questionTitle: draftTitle.trim(), description: draftDescription.trim() }),
+          authToken: token,
+          fallbackMessage: 'Unable to save the changes.',
+          reasonMessages: {
+            AUTHORIZATION_DENIED: 'Only the market’s creator, as an active moderator, can edit it.',
+            INVALID_STATE: 'This market can’t be edited any more.',
+          },
+        });
+      }
+      if (tagsChanged) await setTargetTags(type, id, draftTags!, token);
+    },
     onSuccess: () => {
-      // A group's answer markets change with it, so refresh every market on the page.
-      queryClient.invalidateQueries({ queryKey: type === 'group' ? ['market'] : queryKeys.market(id) });
-      if (type === 'group') queryClient.invalidateQueries({ queryKey: queryKeys.group(id) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.feeds() });
-      queryClient.invalidateQueries({ queryKey: historyKey(type, id) });
+      if (textChanged) {
+        // A group's answer markets change with it, so refresh every market on the page.
+        queryClient.invalidateQueries({ queryKey: type === 'group' ? ['market'] : queryKeys.market(id) });
+        if (type === 'group') queryClient.invalidateQueries({ queryKey: queryKeys.group(id) });
+        queryClient.invalidateQueries({ queryKey: queryKeys.feeds() });
+        queryClient.invalidateQueries({ queryKey: historyKey(type, id) });
+      }
+      if (tagsChanged) queryClient.invalidateQueries({ queryKey: staffTagKeys.all });
       setOpen(false);
       toast('Market updated.');
     },
@@ -109,47 +131,64 @@ export const EditMarketButton = ({ type, id, title, description, token }: EditMa
   const show = () => {
     setDraftTitle(title);
     setDraftDescription(description);
+    setDraftTags(null);
     save.reset();
     setOpen(true);
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (draftTitle.trim()) save.mutate();
+    if (!canEditText || draftTitle.trim()) save.mutate();
   };
-  const unchanged = draftTitle.trim() === title.trim() && draftDescription.trim() === description.trim();
   const formId = `edit-market-${type}-${id}`;
+  const label = canEditText ? 'Edit market' : 'Edit tags';
 
   return (
     <>
-      <button type='button' onClick={show} className='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-surface-2 hover:text-fg' title='Edit title and description'>
-        <Icon name='edit' size={18} />
-        <span className='sr-only'>Edit title and description</span>
+      <button type='button' onClick={show} className='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-surface-2 hover:text-fg' title={label}>
+        <Icon name={canEditText ? 'edit' : 'tag'} size={18} />
+        <span className='sr-only'>{label}</span>
       </button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title='Edit title & description'
-        description='For fixing typos and unclear wording. Changes apply immediately and everyone can see the old and new text, so don’t change what the market is about.'
+        title={label}
+        description={canEditText ? 'Title and description are for fixing typos and unclear wording. Changes apply immediately and everyone can see the old and new text, so don’t change what the market is about.' : undefined}
         size='lg'
         footer={
           <div className='flex justify-end gap-2'>
             <button type='button' className='btn btn-ghost' onClick={() => setOpen(false)}>Cancel</button>
-            <button type='submit' form={formId} className='btn btn-primary' disabled={save.isPending || !draftTitle.trim() || unchanged}>
+            <button type='submit' form={formId} className='btn btn-primary' disabled={save.isPending || (canEditText && !draftTitle.trim()) || !(textChanged || tagsChanged)}>
               {save.isPending ? 'Saving…' : 'Save changes'}
             </button>
           </div>
         }
       >
         <form id={formId} onSubmit={submit} className='space-y-4'>
-          <div>
-            <label htmlFor={`${formId}-title`} className='field-label'>Title</label>
-            <input id={`${formId}-title`} className='input' value={draftTitle} maxLength={160} onChange={(e) => setDraftTitle(e.target.value)} required />
-          </div>
-          <div>
-            <label htmlFor={`${formId}-description`} className='field-label'>Description</label>
-            <textarea id={`${formId}-description`} className='input min-h-40 resize-y' value={draftDescription} maxLength={2000} onChange={(e) => setDraftDescription(e.target.value)} />
-            {type === 'group' && <p className='field-hint'>Every answer’s market gets the new title and description too.</p>}
-          </div>
+          {canEditText && (
+            <>
+              <div>
+                <label htmlFor={`${formId}-title`} className='field-label'>Title</label>
+                <input id={`${formId}-title`} className='input' value={draftTitle} maxLength={160} onChange={(e) => setDraftTitle(e.target.value)} required />
+              </div>
+              <div>
+                <label htmlFor={`${formId}-description`} className='field-label'>Description</label>
+                <textarea id={`${formId}-description`} className='input min-h-40 resize-y' value={draftDescription} maxLength={2000} onChange={(e) => setDraftDescription(e.target.value)} />
+                {type === 'group' && <p className='field-hint'>Every answer’s market gets the new title and description too.</p>}
+              </div>
+            </>
+          )}
+          {canTag && (
+            <div>
+              <label htmlFor={`${formId}-tags`} className='field-label'>Staff tags</label>
+              {savedTags.isPending ? (
+                <p className='text-body-sm text-fg-muted'>Loading tags…</p>
+              ) : (
+                <TagInput id={`${formId}-tags`} value={tags} onChange={setDraftTags} />
+              )}
+              <p className='field-hint'>Only admins and moderators see these. Use them to gather markets on the Tags page.</p>
+            </div>
+          )}
+          {savedTags.isError && <InlineAlert>{savedTags.error.message}</InlineAlert>}
           {save.isError && <InlineAlert>{save.error.message}</InlineAlert>}
         </form>
       </Dialog>

@@ -18,6 +18,10 @@ import { QuestionSection } from './QuestionSection';
 import { TagsSection } from './TagsSection';
 import { useCreateSetup } from './useCreateSetup';
 import { validateAnswerLabels } from './validateAnswerLabels';
+import TagInput from '../../components/tags/TagInput';
+import { isStaff, setTargetTags } from '../../api/staffTagsApi';
+import type { TagTarget } from '../../api/staffTagsApi';
+import { toast } from '../../components/ui/Toast';
 import type { FormEvent } from 'react';
 import type { CreateMarketResponse, MarketGroup } from '../../api/types';
 import type { MarketType } from './MarketTypeSection';
@@ -45,7 +49,19 @@ function Create() {
   const [createdMarket, setCreatedMarket] = useState<CreateMarketResponse | MarketGroup | null>(null);
   const { marketCreationCost, multipleChoicePolicy, marketTags } = useCreateSetup();
   const [selectedTagSlugs, setSelectedTagSlugs] = useState<string[]>([]);
-  const { username } = useAuth();
+  const { username, token, usertype, moderatorStatus } = useAuth();
+  const canTag = isStaff(usertype, moderatorStatus);
+  const [staffTags, setStaffTags] = useState<string[]>([]);
+  // Tags are saved once the market exists; a failure there doesn't undo the market.
+  const saveStaffTags = async (type: TagTarget, id: number | undefined) => {
+    if (!canTag || !staffTags.length || !id) return;
+    try {
+      await setTargetTags(type, id, staffTags, token);
+      queryClient.invalidateQueries({ queryKey: ['staff-tags'] });
+    } catch (err) {
+      toast(`Market created, but the tags weren’t saved: ${(err as Error).message}`, { tone: 'error' });
+    }
+  };
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -141,6 +157,7 @@ function Create() {
         });
 
         invalidateAfterCreate(queryClient, { username });
+        await saveStaffTags('group', responseData?.group?.id);
         const firstChildMarketId = responseData?.answers?.[0]?.marketId;
         if (firstChildMarketId) {
           navigate(`/markets/${firstChildMarketId}`);
@@ -175,6 +192,7 @@ function Create() {
       });
 
       invalidateAfterCreate(queryClient, { username });
+      await saveStaffTags('market', responseData.id);
       if (String(responseData.status || '').toLowerCase() === 'proposed') {
         const proposalCost = responseData.proposalCost ?? marketCreationCost;
         setCreatedMarket(responseData);
@@ -231,6 +249,13 @@ function Create() {
 
         {marketTags.length > 0 && (
           <TagsSection tags={marketTags} selectedSlugs={selectedTagSlugs} onToggle={toggleTagSlug} />
+        )}
+
+        {canTag && (
+          <FormSection title='Staff tags' description='Only admins and moderators see these. Use them to gather markets on the Tags page.'>
+            <label htmlFor='create-staff-tags' className='sr-only'>Staff tags</label>
+            <TagInput id='create-staff-tags' value={staffTags} onChange={setStaffTags} />
+          </FormSection>
         )}
 
         <FormSection title='Closing time' description='Trading stops at this time, in your timezone. Resolve the market once the answer is known.'>

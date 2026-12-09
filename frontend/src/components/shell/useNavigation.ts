@@ -50,6 +50,7 @@ const useNavigation = () => {
   const about: NavItem = { to: '/about', label: 'About', icon: 'info' };
   const create: NavItem = { to: '/create', label: 'Create', icon: 'plus' };
   const profile: NavItem = { to: '/profile', label: 'Profile', icon: 'user' };
+  const tags: NavItem = { to: '/tags', label: 'Tags', icon: 'tag' };
   const notifications: NavItem = { to: '/notifications', label: 'Notifications', icon: 'bell' };
 
   if (isLoggedIn && changePasswordNeeded) {
@@ -65,7 +66,7 @@ const useNavigation = () => {
     ];
     return {
       ...auth,
-      primary: [markets, stats, about],
+      primary: [markets, stats, tags, about],
       admin,
       mobileTabs: [admin[0], markets, stats],
       canCreateMarket,
@@ -77,7 +78,7 @@ const useNavigation = () => {
     return { ...auth, primary: [home, markets, stats, about], admin: [], mobileTabs: [home, markets, stats], canCreateMarket, pendingReviewCount };
   }
 
-  const primary = [home, markets, ...(canCreateMarket ? [create] : []), stats, profile, about];
+  const primary = [home, markets, ...(canCreateMarket ? [create] : []), stats, ...(isActiveModerator ? [tags] : []), profile, about];
   const admin: NavItem[] = isActiveModerator ? [{ to: '/profile?tab=Markets', label: 'My market reviews', icon: 'shield' }] : [];
   const mobileTabs = [home, markets, ...(canCreateMarket ? [create] : [stats]), profile];
   return { ...auth, primary, admin, mobileTabs, canCreateMarket, pendingReviewCount };

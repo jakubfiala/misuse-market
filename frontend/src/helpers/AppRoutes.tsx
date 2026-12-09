@@ -13,6 +13,7 @@ import MarketGroupDetails from '../pages/marketGroupDetails/MarketGroupDetails';
 import User from '../pages/user/User';
 import Style from '../pages/style/Style';
 import AdminDashboard from '../pages/admin/AdminDashboard';
+import Tags from '../pages/tags/Tags';
 import NotFound from '../pages/notfound/NotFound';
 import Notifications from '../pages/notifications/Notifications';
 import Onboard from '../pages/onboard/Onboard';
@@ -110,6 +111,9 @@ const AppRoutes = () => {
         )
       } />
       <Route path='/onboard' element={<Onboard />} />
+      <Route path='/tags' element={
+        mustChangePassword ? <Navigate replace to='/changepassword' /> : isLoggedIn && (auth.usertype === 'ADMIN' || isActiveModerator) ? <Tags /> : <Navigate replace to='/' />
+      } />
       <Route path='/notifications' element={
         !isLoggedIn ? (
           <Navigate replace to='/' />

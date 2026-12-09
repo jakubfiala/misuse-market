@@ -32,6 +32,8 @@ import (
 	metricshandlers "socialpredict/handlers/metrics"
 	"socialpredict/handlers/notifications"
 	notificationshttp "socialpredict/handlers/notifications/http"
+	"socialpredict/handlers/stafftags"
+	stafftagshttp "socialpredict/handlers/stafftags/http"
 	"socialpredict/handlers/webpush"
 	webpushhttp "socialpredict/handlers/webpush/http"
 	"socialpredict/handlers/onboarding"
@@ -453,6 +455,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	}
 
 	onboardingHandler := onboardinghttp.NewHandler(onboarding.NewService(db, usersService), authService, securityConfig.JWTSigningKey)
+	staffTagsHandler := stafftagshttp.NewHandler(stafftags.NewService(db, marketsService), authService)
 	marketEditsHandler := marketeditshttp.NewHandler(marketedits.NewService(db, requestSecurityService), authService)
 	notificationsSvc := notifications.NewService(db)
 	marketsHandler.SetResolutionNotifier(notificationsSvc)
@@ -515,6 +518,12 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/market-groups/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_text_edited", http.HandlerFunc(marketEditsHandler.EditGroup)))).Methods("PATCH")
 	router.Handle("/v0/markets/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.MarketHistory))).Methods("GET")
 	router.Handle("/v0/market-groups/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.GroupHistory))).Methods("GET")
+	router.Handle("/v0/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.List))).Methods("GET")
+	router.Handle("/v0/staff-tags/{tag}/board", securityMiddleware(http.HandlerFunc(staffTagsHandler.Board))).Methods("GET")
+	router.Handle("/v0/markets/{id}/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.GetMarket))).Methods("GET")
+	router.Handle("/v0/markets/{id}/staff-tags", privateActionMiddleware(http.HandlerFunc(staffTagsHandler.SetMarket))).Methods("PUT")
+	router.Handle("/v0/market-groups/{id}/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.GetGroup))).Methods("GET")
+	router.Handle("/v0/market-groups/{id}/staff-tags", privateActionMiddleware(http.HandlerFunc(staffTagsHandler.SetGroup))).Methods("PUT")
 	router.Handle("/v0/markets/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForMarket))).Methods("GET")
 	router.Handle("/v0/markets/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForMarket))).Methods("POST")
 	router.Handle("/v0/market-groups/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForGroup))).Methods("GET")

@@ -37,6 +37,8 @@ tags:
     description: Threaded, votable comments on market pages and their moderation.
   - name: Notifications
     description: Per-user in-app notifications.
+  - name: StaffTags
+    description: Free-form market tags for moderators and admins, and the live board of a tag's markets.
   - name: Push
     description: Web Push subscriptions that deliver notifications to browsers.
   - name: Content
@@ -229,6 +231,10 @@ x-route-family-migration-matrix:
         - /v0/push/public-key
         - /v0/push/subscriptions
         - /v0/push/subscriptions/status
+        - /v0/staff-tags
+        - /v0/staff-tags/{tag}/board
+        - /v0/markets/{id}/staff-tags
+        - /v0/market-groups/{id}/staff-tags
         - /v0/profile/markets
         - /v0/changepassword
         - /v0/profilechange/displayname
@@ -6292,6 +6298,333 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
+  /v0/staff-tags:
+    get:
+      tags: [StaffTags]
+      operationId: listStaffTags
+      summary: List staff tags in use
+      description: Every tag with the number of markets and groups carrying it. Admins and active moderators only.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Tags returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTagCountsEnvelopeResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/staff-tags/{tag}/board:
+    get:
+      tags: [StaffTags]
+      operationId: getStaffTagBoard
+      summary: Live board of a tag's markets
+      description: The markets and groups carrying the tag with current chances and recent probability history. Admins and active moderators only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: tag
+          required: true
+          description: The tag.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Board returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTagBoardEnvelopeResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load the board.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/markets/{id}/staff-tags:
+    get:
+      tags: [StaffTags]
+      operationId: getMarketStaffTags
+      summary: List a market's staff tags
+      description: Admins and active moderators only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Tags returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
+        '400':
+          description: Invalid identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    put:
+      tags: [StaffTags]
+      operationId: setMarketStaffTags
+      summary: Replace a market's staff tags
+      description: Admins and active moderators only. Tags are lowercased and de-duplicated; at most 20 of up to 40 characters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTagsBody'
+      responses:
+        '200':
+          description: Tags saved; returns the stored tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
+        '400':
+          description: Invalid identifier or tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to save tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/market-groups/{id}/staff-tags:
+    get:
+      tags: [StaffTags]
+      operationId: getMarketGroupStaffTags
+      summary: List a market group's staff tags
+      description: Admins and active moderators only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market group.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Tags returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
+        '400':
+          description: Invalid identifier.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    put:
+      tags: [StaffTags]
+      operationId: setMarketGroupStaffTags
+      summary: Replace a market group's staff tags
+      description: Admins and active moderators only. Tags are lowercased and de-duplicated; at most 20 of up to 40 characters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market group.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTagsBody'
+      responses:
+        '200':
+          description: Tags saved; returns the stored tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
+        '400':
+          description: Invalid identifier or tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to save tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
   /v0/push/public-key:
     get:
       tags: [Push]
@@ -7486,6 +7819,82 @@ components:
           properties:
             count: {type: integer, format: int64}
           required: [count]
+      required: [ok, result]
+
+    StaffTagsBody:
+      type: object
+      properties:
+        tags:
+          type: array
+          items: {type: string, maxLength: 40}
+      required: [tags]
+
+    StaffTagsEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          $ref: '#/components/schemas/StaffTagsBody'
+      required: [ok, result]
+
+    StaffTagCountsEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: array
+          items:
+            type: object
+            properties:
+              tag: {type: string}
+              count: {type: integer, format: int64}
+            required: [tag, count]
+      required: [ok, result]
+
+    StaffTagBoardEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: array
+          items:
+            type: object
+            properties:
+              targetType: {type: string, enum: [market, group]}
+              targetId: {type: integer, format: int64}
+              title: {type: string}
+              yesLabel: {type: string}
+              noLabel: {type: string}
+              closesAt: {type: string, format: date-time}
+              isResolved: {type: boolean}
+              resolutionResult: {type: string}
+              volume: {type: integer, format: int64}
+              traders: {type: integer}
+              answers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    marketId: {type: integer, format: int64}
+                    label: {type: string}
+                    probability: {type: number}
+                    history:
+                      type: array
+                      description: Up to the 60 most recent probability changes.
+                      items:
+                        type: object
+                        properties:
+                          t: {type: integer, format: int64, description: Unix milliseconds.}
+                          p: {type: number}
+                        required: [t, p]
+                  required: [marketId, label, probability, history]
+            required: [targetType, targetId, title, closesAt, isResolved, volume, traders, answers]
       required: [ok, result]
 
     PushPublicKeyEnvelopeResponse:
