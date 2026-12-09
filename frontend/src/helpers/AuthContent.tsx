@@ -4,6 +4,7 @@ import { authStorage } from '../api/authStorage';
 import { useQueryClient } from '@tanstack/react-query';
 import { privateProfileQuery } from '../api/userQueries';
 import type { LoginResponse } from '../api/types';
+import { disablePush } from '../api/pushApi';
 
 interface AuthState {
     isLoggedIn: boolean;
@@ -175,6 +176,8 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 
     const logout = () => {
+        // Stop pushing the leaving user's notifications to this browser.
+        disablePush(authState.token).catch(() => {});
         authStorage.clear();
         // Cached balances, positions and profiles belong to the user who just left.
         queryClient.clear();

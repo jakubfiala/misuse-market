@@ -9,6 +9,7 @@ import TopNav, { BottomTabs } from './components/shell/TopNav';
 import { ThemeProvider } from './components/ui/ThemeProvider';
 import { ToastHost } from './components/ui/Toast';
 import { LoginDialogHost } from './components/modals/login/LoginModal';
+import { PushTip } from './components/notifications/PushSettings';
 import type { FallbackProps } from 'react-error-boundary';
 
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
@@ -48,6 +49,7 @@ function Shell() {
       </main>
       <BottomTabs />
       <LoginDialogHost />
+      <PushTip />
       <ToastHost />
     </div>
   );

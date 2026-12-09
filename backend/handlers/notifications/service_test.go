@@ -139,3 +139,15 @@ func TestMarketResolvedNotifiesEachBettorOnce(t *testing.T) {
 		t.Fatalf("group notification: %+v", g)
 	}
 }
+
+func TestPushMessageText(t *testing.T) {
+	reply := pushMessage(Notification{ID: 7, Kind: models.NotificationCommentReply, ActorUsername: "guest0001", ActorDisplayName: "Ziggy",
+		TargetType: models.CommentTargetGroup, TargetID: 4, TargetTitle: "Who wins?", CommentID: 9, Excerpt: "no way"})
+	if reply.Title != "Ziggy replied to your comment" || reply.Body != "On “Who wins?”: “no way”" || reply.URL != "/markets/group/4#comment-9" || reply.Tag != "notification-7" {
+		t.Fatalf("reply: %+v", reply)
+	}
+	resolved := pushMessage(Notification{Kind: models.NotificationMarketResolved, TargetType: models.CommentTargetMarket, TargetID: 3, TargetTitle: "Rain?", Outcome: "Yes"})
+	if resolved.Body != "“Rain?” resolved as Yes. See how your bets did." || resolved.URL != "/markets/3" {
+		t.Fatalf("resolved: %+v", resolved)
+	}
+}

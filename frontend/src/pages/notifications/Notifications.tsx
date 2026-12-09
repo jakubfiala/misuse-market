@@ -7,6 +7,7 @@ import { queryKeys } from '../../api/queryKeys';
 import { useAuth } from '../../helpers/AuthContent';
 import LoadingSpinner from '../../components/loaders/LoadingSpinner';
 import { InlineAlert } from '../../components/trade/TradeFields';
+import { PushSettings } from '../../components/notifications/PushSettings';
 import { Avatar } from '../../components/ui/Market';
 import { toast } from '../../components/ui/Toast';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
@@ -61,6 +62,8 @@ function Notifications() {
           Mark all as read
         </button>
       </header>
+
+      <PushSettings />
 
       {query.isError ? (
         <InlineAlert>{query.error.message}</InlineAlert>

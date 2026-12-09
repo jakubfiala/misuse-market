@@ -2,9 +2,13 @@
 package notifications
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
+	"socialpredict/handlers/webpush"
+	"socialpredict/logger"
 	"socialpredict/models"
 
 	"gorm.io/gorm"
@@ -35,14 +39,23 @@ type Notification struct {
 	CreatedAt        time.Time  `json:"createdAt"`
 }
 
+// Pusher delivers notifications to users' browsers (Web Push).
+type Pusher interface {
+	Deliver(msgs []webpush.Message)
+}
+
 type Service struct {
-	db  *gorm.DB
-	now func() time.Time
+	db     *gorm.DB
+	now    func() time.Time
+	pusher Pusher
 }
 
 func NewService(db *gorm.DB) *Service {
 	return &Service{db: db, now: time.Now}
 }
+
+// SetPusher makes every new notification also go out as a push message.
+func (s *Service) SetPusher(p Pusher) { s.pusher = p }
 
 // Create stores a notification.
 func (s *Service) Create(n *models.Notification) error {
@@ -50,7 +63,7 @@ func (s *Service) Create(n *models.Notification) error {
 }
 
 // createMany stores notifications, skipping any addressed to their own actor.
-// Every notification goes through here, so this is where Web Push delivery will hook in.
+// Every notification goes through here, including its Web Push delivery.
 func (s *Service) createMany(ns []models.Notification) error {
 	keep := ns[:0]
 	for _, n := range ns {
@@ -61,7 +74,75 @@ func (s *Service) createMany(ns []models.Notification) error {
 	if len(keep) == 0 {
 		return nil
 	}
-	return s.db.CreateInBatches(keep, 500).Error
+	if err := s.db.CreateInBatches(keep, 500).Error; err != nil {
+		return err
+	}
+	if s.pusher != nil {
+		// In the background: a resolution can notify hundreds of bettors.
+		go s.push(keep)
+	}
+	return nil
+}
+
+// PushMessage is the payload the service worker shows; its wording matches the notifications page.
+type PushMessage struct {
+	Title string `json:"title"`
+	Body  string `json:"body"`
+	URL   string `json:"url"`
+	Tag   string `json:"tag"`
+}
+
+func (s *Service) push(rows []models.Notification) {
+	items, err := s.decorate(rows)
+	if err != nil {
+		logger.LogError("Notifications", "push", err)
+		return
+	}
+	msgs := make([]webpush.Message, 0, len(items))
+	for i, n := range items {
+		payload, err := json.Marshal(pushMessage(n))
+		if err != nil {
+			continue
+		}
+		msgs = append(msgs, webpush.Message{Username: rows[i].Username, Payload: payload})
+	}
+	s.pusher.Deliver(msgs)
+}
+
+func pushMessage(n Notification) PushMessage {
+	title := n.TargetTitle
+	if title == "" {
+		title = "A market"
+	}
+	url := fmt.Sprintf("/markets/%d", n.TargetID)
+	if n.TargetType == models.CommentTargetGroup {
+		url = fmt.Sprintf("/markets/group/%d", n.TargetID)
+	}
+	msg := PushMessage{Title: "MisuseMarket", URL: url, Tag: fmt.Sprintf("notification-%d", n.ID)}
+	switch n.Kind {
+	case models.NotificationCommentReply:
+		// The display name only: usernames stay private.
+		actor := n.ActorDisplayName
+		if actor == "" {
+			actor = "Someone"
+		}
+		msg.Title = actor + " replied to your comment"
+		msg.Body = "On “" + title + "”"
+		if n.Excerpt != "" {
+			msg.Body += ": “" + n.Excerpt + "”"
+		}
+		msg.URL += fmt.Sprintf("#comment-%d", n.CommentID)
+	case models.NotificationMarketResolved:
+		msg.Title = "Market resolved"
+		msg.Body = "“" + title + "” resolved"
+		if n.Outcome != "" {
+			msg.Body += " as " + n.Outcome
+		}
+		msg.Body += ". See how your bets did."
+	default:
+		msg.Body = "You have a new notification."
+	}
+	return msg
 }
 
 // NotifyMarketResolved tells everyone who bet on a market that it resolved.

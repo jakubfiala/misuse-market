@@ -32,6 +32,8 @@ import (
 	metricshandlers "socialpredict/handlers/metrics"
 	"socialpredict/handlers/notifications"
 	notificationshttp "socialpredict/handlers/notifications/http"
+	"socialpredict/handlers/webpush"
+	webpushhttp "socialpredict/handlers/webpush/http"
 	"socialpredict/handlers/onboarding"
 	onboardinghttp "socialpredict/handlers/onboarding/http"
 	positionshandlers "socialpredict/handlers/positions"
@@ -454,6 +456,10 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	marketEditsHandler := marketeditshttp.NewHandler(marketedits.NewService(db, requestSecurityService), authService)
 	notificationsSvc := notifications.NewService(db)
 	marketsHandler.SetResolutionNotifier(notificationsSvc)
+	// Push services use the VAPID subject to contact the operator; the site URL serves.
+	webpushSvc := webpush.NewService(db, securityConfig.Share.PublicBaseURL)
+	notificationsSvc.SetPusher(webpushSvc)
+	webpushHandler := webpushhttp.NewHandler(webpushSvc, authService)
 	notificationsHandler := notificationshttp.NewHandler(notificationsSvc, authService)
 	commentsHandler := commentshttp.NewHandler(comments.NewService(db, notificationsSvc), authService)
 
@@ -546,6 +552,10 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/notifications/unread-count", securityMiddleware(http.HandlerFunc(notificationsHandler.UnreadCount))).Methods("GET")
 	router.Handle("/v0/notifications/read-all", securityMiddleware(http.HandlerFunc(notificationsHandler.MarkAllRead))).Methods("POST")
 	router.Handle("/v0/notifications/{id}/read", securityMiddleware(http.HandlerFunc(notificationsHandler.MarkRead))).Methods("POST")
+	router.Handle("/v0/push/public-key", securityMiddleware(http.HandlerFunc(webpushHandler.PublicKey))).Methods("GET")
+	router.Handle("/v0/push/subscriptions", securityMiddleware(http.HandlerFunc(webpushHandler.Subscribe))).Methods("POST")
+	router.Handle("/v0/push/subscriptions", securityMiddleware(http.HandlerFunc(webpushHandler.Unsubscribe))).Methods("DELETE")
+	router.Handle("/v0/push/subscriptions/status", securityMiddleware(http.HandlerFunc(webpushHandler.Status))).Methods("POST")
 	router.Handle("/v0/privateprofile", securityMiddleware(privateuser.GetPrivateProfileHandler(usersService))).Methods("GET")
 	router.Handle("/v0/profile/markets", securityMiddleware(marketshandlers.ListMyLifecycleMarketsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/profile/market-description-amendments", securityMiddleware(http.HandlerFunc(marketsHandler.ListMyDescriptionAmendments))).Methods("GET")

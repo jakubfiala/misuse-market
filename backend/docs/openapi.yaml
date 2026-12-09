@@ -37,6 +37,8 @@ tags:
     description: Threaded, votable comments on market pages and their moderation.
   - name: Notifications
     description: Per-user in-app notifications.
+  - name: Push
+    description: Web Push subscriptions that deliver notifications to browsers.
   - name: Content
     description: CMS-powered homepage content.
 
@@ -224,6 +226,9 @@ x-route-family-migration-matrix:
         - /v0/notifications/unread-count
         - /v0/notifications/read-all
         - /v0/notifications/{id}/read
+        - /v0/push/public-key
+        - /v0/push/subscriptions
+        - /v0/push/subscriptions/status
         - /v0/profile/markets
         - /v0/changepassword
         - /v0/profilechange/displayname
@@ -6287,6 +6292,186 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
+  /v0/push/public-key:
+    get:
+      tags: [Push]
+      operationId: getPushPublicKey
+      summary: Get the VAPID public key
+      description: Returns the server's VAPID public key (URL-safe base64) that browsers subscribe with. Public.
+      responses:
+        '200':
+          description: Public key returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushPublicKeyEnvelopeResponse'
+        '500':
+          description: Failed to load the key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/push/subscriptions:
+    post:
+      tags: [Push]
+      operationId: subscribePush
+      summary: Subscribe this browser to push notifications
+      description: Stores the browser's PushSubscription for the caller. Only endpoints of known browser push services are accepted. A browser's endpoint moves to whoever subscribed last.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushSubscriptionRequest'
+      responses:
+        '200':
+          description: Subscribed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushSubscribedEnvelopeResponse'
+        '400':
+          description: Invalid request or subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Password change is required first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to store the subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    delete:
+      tags: [Push]
+      operationId: unsubscribePush
+      summary: Unsubscribe this browser
+      description: Removes the caller's subscription for the given endpoint.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushEndpointRequest'
+      responses:
+        '200':
+          description: Unsubscribed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushSubscribedEnvelopeResponse'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Password change is required first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to remove the subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/push/subscriptions/status:
+    post:
+      tags: [Push]
+      operationId: getPushSubscriptionStatus
+      summary: Check this browser's subscription
+      description: Reports whether the given endpoint is subscribed for the caller.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushEndpointRequest'
+      responses:
+        '200':
+          description: Status returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PushSubscribedEnvelopeResponse'
+        '400':
+          description: Invalid request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Password change is required first.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to check the subscription.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
   /v0/admin/comments:
     get:
       tags: [Comments]
@@ -7301,6 +7486,51 @@ components:
           properties:
             count: {type: integer, format: int64}
           required: [count]
+      required: [ok, result]
+
+    PushPublicKeyEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            publicKey: {type: string}
+          required: [publicKey]
+      required: [ok, result]
+
+    PushSubscriptionRequest:
+      type: object
+      description: The browser's PushSubscription.toJSON().
+      properties:
+        endpoint: {type: string, maxLength: 2048}
+        keys:
+          type: object
+          properties:
+            p256dh: {type: string}
+            auth: {type: string}
+          required: [p256dh, auth]
+      required: [endpoint, keys]
+
+    PushEndpointRequest:
+      type: object
+      properties:
+        endpoint: {type: string}
+      required: [endpoint]
+
+    PushSubscribedEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            subscribed: {type: boolean}
+          required: [subscribed]
       required: [ok, result]
 
     MarketTextEditRequest:

@@ -47,7 +47,7 @@ function Onboard() {
     onSuccess: (session) => {
       queryClient.clear(); // drop anything cached for a previous visitor on this phone
       startSession?.(session);
-      navigate('/markets', { replace: true });
+      navigate('/markets', { replace: true, state: { pushTip: true } });
     },
     onError: (error: ApiError) => {
       const field = (error.details as { field?: Field } | null)?.field;

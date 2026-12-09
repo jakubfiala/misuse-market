@@ -30,7 +30,7 @@ export const notificationsQuery = (username: string | null | undefined, token: s
   enabled: Boolean(token && username),
 });
 
-// Polled for the header badge until Web Push can announce new notifications.
+// Polled for the header badge; push notifications don't update it.
 export const unreadCountQuery = (username: string | null | undefined, token: string | null | undefined, enabled = true) => queryOptions({
   queryKey: queryKeys.notificationsUnread(username),
   queryFn: () => authenticatedApiRequest<UnreadCount>('/v0/notifications/unread-count', opts(token, 'Unable to load notifications.')),

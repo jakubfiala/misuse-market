@@ -513,6 +513,10 @@ func TestServerCommentsArePublicToReadButRequireLoginToWrite(t *testing.T) {
 		{http.MethodGet, "/v0/notifications/unread-count", "", http.StatusUnauthorized},
 		{http.MethodPost, "/v0/notifications/read-all", "", http.StatusUnauthorized},
 		{http.MethodPost, "/v0/notifications/1/read", "", http.StatusUnauthorized},
+		{http.MethodGet, "/v0/push/public-key", "", http.StatusOK},
+		{http.MethodPost, "/v0/push/subscriptions", "{}", http.StatusUnauthorized},
+		{http.MethodDelete, "/v0/push/subscriptions", "{}", http.StatusUnauthorized},
+		{http.MethodPost, "/v0/push/subscriptions/status", "{}", http.StatusUnauthorized},
 	} {
 		t.Run(tc.method+" "+tc.path, func(t *testing.T) {
 			req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
