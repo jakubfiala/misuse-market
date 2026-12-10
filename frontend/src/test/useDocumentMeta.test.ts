@@ -65,7 +65,7 @@ describe('useDocumentMeta', () => {
 
   it('uses site default description when none provided', () => {
     renderHook(() => useDocumentMeta({ title: 'Test' }));
-    expect(getMeta('og:description')).toBe('Prediction markets for the social web');
+    expect(getMeta('og:description')).toBe('Win big. Get rich.');
   });
 
   it('sets image and twitter card metadata', () => {

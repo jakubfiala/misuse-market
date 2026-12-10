@@ -179,7 +179,7 @@ function SocialShareEditor() {
               onChange={(e) => handleInputChange('defaultDescription', e.target.value)}
               aria-describedby='share-description-hint'
               className='input'
-              placeholder='Prediction markets for the social web'
+              placeholder='Win big. Get rich.'
             />
             <p id='share-description-hint' className='field-hint'>
               {descriptionGuidance}
@@ -276,7 +276,7 @@ function SocialShareEditor() {
             <div className='p-3'>
               <p className='text-caption text-fg-muted'>Public market card</p>
               <p className='mt-1 font-semibold text-fg wrap-anywhere'>Example Market | {settings.siteName || 'Casino Transmediale'}</p>
-              <p className='mt-1 text-body-sm text-fg-secondary wrap-anywhere'>{settings.defaultDescription || 'Prediction markets for the social web'}</p>
+              <p className='mt-1 text-body-sm text-fg-secondary wrap-anywhere'>{settings.defaultDescription || 'Win big. Get rich.'}</p>
             </div>
           </div>
           <p className='text-caption text-fg-muted'>

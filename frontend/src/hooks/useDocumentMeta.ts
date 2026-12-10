@@ -25,7 +25,7 @@ export interface DocumentMeta {
 export function useDocumentMeta({ title, description, url, image }: DocumentMeta = {}) {
   useEffect(() => {
     const defaultTitle = 'Casino Transmediale';
-    const defaultDescription = 'Prediction markets for the social web';
+    const defaultDescription = 'Win big. Get rich.';
     const defaultImage = typeof window !== 'undefined' ? `${window.location.origin}/logo512.png` : '';
 
     const prevTitle = document.title;

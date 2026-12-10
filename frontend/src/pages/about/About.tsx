@@ -29,7 +29,7 @@ function About() {
       <header className='max-w-3xl space-y-4'>
         <h1 className='text-[2rem] font-bold leading-[1.1] tracking-[-0.03em] text-fg sm:text-[2.75rem]'>About Casino Transmediale</h1>
         <p className='text-[1.125rem] leading-relaxed text-fg-secondary sm:text-[1.25rem]'>
-          Open-source prediction markets that help communities turn their collective knowledge into sharper forecasts.
+          Win big. Get rich.
         </p>
       </header>
 
