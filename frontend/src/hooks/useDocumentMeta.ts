@@ -24,7 +24,7 @@ export interface DocumentMeta {
 
 export function useDocumentMeta({ title, description, url, image }: DocumentMeta = {}) {
   useEffect(() => {
-    const defaultTitle = 'MisuseMarket';
+    const defaultTitle = 'Casino Transmediale';
     const defaultDescription = 'Prediction markets for the social web';
     const defaultImage = typeof window !== 'undefined' ? `${window.location.origin}/logo512.png` : '';
 
@@ -47,7 +47,7 @@ export function useDocumentMeta({ title, description, url, image }: DocumentMeta
     const ogUrl = setMeta('og:url', url || (typeof window !== 'undefined' ? window.location.href : ''));
     const ogType = setMeta('og:type', 'website');
     const ogImage = setMeta('og:image', image || defaultImage);
-    const ogSiteName = setMeta('og:site_name', 'MisuseMarket');
+    const ogSiteName = setMeta('og:site_name', 'Casino Transmediale');
 
     function setNameMeta(name: string, content: string) {
       let el = document.querySelector(`meta[name="${name}"]`);
@@ -72,7 +72,7 @@ export function useDocumentMeta({ title, description, url, image }: DocumentMeta
       ogUrl.setAttribute('content', '');
       ogType.setAttribute('content', 'website');
       ogImage.setAttribute('content', defaultImage);
-      ogSiteName.setAttribute('content', 'MisuseMarket');
+      ogSiteName.setAttribute('content', 'Casino Transmediale');
       twitterCard.setAttribute('content', 'summary_large_image');
       twitterTitle.setAttribute('content', defaultTitle);
       twitterDesc.setAttribute('content', defaultDescription);

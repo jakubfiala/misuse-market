@@ -22,7 +22,7 @@ const Notice = ({ title, children }: { title: string; children: React.ReactNode 
 );
 
 function Onboard() {
-  useDocumentMeta({ title: 'Welcome | MisuseMarket' });
+  useDocumentMeta({ title: 'Welcome | Casino Transmediale' });
   const [params] = useSearchParams();
   const code = (params.get('id') || '').trim();
   const { username: currentUser, startSession } = useAuth();
@@ -105,7 +105,7 @@ function Onboard() {
   return (
     <div className='mx-auto max-w-md space-y-6 py-4'>
       <header className='space-y-2'>
-        <h1 className='page-title'>Welcome to MisuseMarket. Ready to get rich?</h1>
+        <h1 className='page-title'>Welcome to Casino Transmediale. Ready to get rich?</h1>
         <p className='text-body-sm text-fg-secondary'>
           Your login name is <strong className='font-mono text-fg'>{username}</strong>. It’s printed on your card, so keep it.
         </p>

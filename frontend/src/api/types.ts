@@ -1,4 +1,4 @@
-// Response shapes of the MisuseMarket backend, as served on /v0. Taken from the Go response structs
+// Response shapes of the Casino Transmediale backend, as served on /v0. Taken from the Go response structs
 // (an `omitempty` tag makes a field optional) and checked against live responses. Timestamps are ISO strings.
 
 // --- Envelope and errors -------------------------------------------------------------------------

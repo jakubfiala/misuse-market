@@ -27,7 +27,7 @@ function Notifications() {
   const { username, token } = useAuth();
   const queryClient = useQueryClient();
   const query = useQuery(notificationsQuery(username, token));
-  useDocumentMeta({ title: 'Notifications | MisuseMarket' });
+  useDocumentMeta({ title: 'Notifications | Casino Transmediale' });
 
   // Every read endpoint returns the new unread count, which feeds the header badge directly.
   const applyRead = (ids: number[] | 'all', count: number) => {

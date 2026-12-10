@@ -82,7 +82,7 @@ const LiveBadge = ({ updatedAt }: { updatedAt: number }) => (
 );
 
 function Tags() {
-  useDocumentMeta({ title: 'Tags | MisuseMarket' });
+  useDocumentMeta({ title: 'Tags | Casino Transmediale' });
   const { token } = useAuth();
   const [params, setParams] = useSearchParams();
   const tag = params.get('tag') || '';

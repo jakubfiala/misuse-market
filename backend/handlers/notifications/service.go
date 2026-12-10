@@ -118,7 +118,7 @@ func pushMessage(n Notification) PushMessage {
 	if n.TargetType == models.CommentTargetGroup {
 		url = fmt.Sprintf("/markets/group/%d", n.TargetID)
 	}
-	msg := PushMessage{Title: "MisuseMarket", URL: url, Tag: fmt.Sprintf("notification-%d", n.ID)}
+	msg := PushMessage{Title: "Casino Transmediale", URL: url, Tag: fmt.Sprintf("notification-%d", n.ID)}
 	switch n.Kind {
 	case models.NotificationCommentReply:
 		// The display name only: usernames stay private.

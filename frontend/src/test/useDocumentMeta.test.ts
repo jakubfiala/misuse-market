@@ -17,15 +17,15 @@ beforeEach(() => {
   // Remove any og: tags left from prior tests
   document.querySelectorAll('meta[property^="og:"]').forEach((el) => el.remove());
   document.querySelectorAll('meta[name^="twitter:"]').forEach((el) => el.remove());
-  document.title = 'MisuseMarket';
+  document.title = 'Casino Transmediale';
 });
 
 afterEach(cleanup);
 
 describe('useDocumentMeta', () => {
   it('sets document.title to the provided title', () => {
-    renderHook(() => useDocumentMeta({ title: 'Will it rain? — MisuseMarket' }));
-    expect(document.title).toBe('Will it rain? — MisuseMarket');
+    renderHook(() => useDocumentMeta({ title: 'Will it rain? — Casino Transmediale' }));
+    expect(document.title).toBe('Will it rain? — Casino Transmediale');
   });
 
   it('sets og:title meta tag', () => {
@@ -60,7 +60,7 @@ describe('useDocumentMeta', () => {
       useDocumentMeta({ title: 'Market question?' })
     );
     unmount();
-    expect(getMeta('og:title')).toBe('MisuseMarket');
+    expect(getMeta('og:title')).toBe('Casino Transmediale');
   });
 
   it('uses site default description when none provided', () => {
@@ -78,7 +78,7 @@ describe('useDocumentMeta', () => {
     );
 
     expect(getMeta('og:image')).toBe('https://example.test/share.png');
-    expect(getMeta('og:site_name')).toBe('MisuseMarket');
+    expect(getMeta('og:site_name')).toBe('Casino Transmediale');
     expect(getNameMeta('twitter:card')).toBe('summary_large_image');
     expect(getNameMeta('twitter:title')).toBe('Market title');
     expect(getNameMeta('twitter:description')).toBe('Market description');

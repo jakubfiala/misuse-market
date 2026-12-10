@@ -7,7 +7,7 @@ const REPO = 'https://github.com/openpredictionmarkets/socialpredict';
 const LINKS = [
   { href: REPO, icon: 'github', title: 'Star us on GitHub', detail: 'Follow development and support the project.' },
   { href: `${REPO}/issues`, icon: 'alert', title: 'Report an issue', detail: 'Found a bug or have an idea? Open an issue.' },
-  { href: `${REPO}/blob/main/README.md`, icon: 'layers', title: 'Run your own instance', detail: 'Deploy MisuseMarket for your community.' },
+  { href: `${REPO}/blob/main/README.md`, icon: 'layers', title: 'Run your own instance', detail: 'Deploy Casino Transmediale for your community.' },
 ];
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -27,7 +27,7 @@ function About() {
   return (
     <div className='mx-auto w-full max-w-6xl space-y-10'>
       <header className='max-w-3xl space-y-4'>
-        <h1 className='text-[2rem] font-bold leading-[1.1] tracking-[-0.03em] text-fg sm:text-[2.75rem]'>About MisuseMarket</h1>
+        <h1 className='text-[2rem] font-bold leading-[1.1] tracking-[-0.03em] text-fg sm:text-[2.75rem]'>About Casino Transmediale</h1>
         <p className='text-[1.125rem] leading-relaxed text-fg-secondary sm:text-[1.25rem]'>
           Open-source prediction markets that help communities turn their collective knowledge into sharper forecasts.
         </p>
@@ -43,7 +43,7 @@ function About() {
           </Section>
 
           <Section title='Free and open source'>
-            <p>MisuseMarket is released under the MIT License, so anyone can deploy and adapt it for free.</p>
+            <p>Casino Transmediale is released under the MIT License, so anyone can deploy and adapt it for free.</p>
           </Section>
 
           <Section title='Built for communities'>

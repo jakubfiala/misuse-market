@@ -64,7 +64,7 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin }: LoginModal
     <Dialog
       open={isOpen}
       onClose={onClose}
-      title='Log in to MisuseMarket'
+      title='Log in to Casino Transmediale'
       description='Use the username and password your administrator gave you.'
       size='sm'
       initialFocusRef={usernameRef}

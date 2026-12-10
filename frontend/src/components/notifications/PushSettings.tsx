@@ -30,7 +30,7 @@ const HomeScreenSteps = ({ username }: { username?: string | null }) => (
         (in the address bar on iPad).
       </li>
       <li>Scroll down and tap <strong className='text-fg'>Add to Home Screen</strong>, then <strong className='text-fg'>Add</strong>.</li>
-      <li>Open MisuseMarket from your Home Screen.</li>
+      <li>Open Casino Transmediale from your Home Screen.</li>
       <li>Go to Notifications (the bell) and tap <strong className='text-fg'>Turn on</strong>.</li>
     </ol>
     {username && (
@@ -49,7 +49,7 @@ export const PushSettings = () => {
   if (!state || state === 'unsupported') return null;
 
   const text = {
-    'home-screen': 'To get notifications on iPhone or iPad, add MisuseMarket to your Home Screen first.',
+    'home-screen': 'To get notifications on iPhone or iPad, add Casino Transmediale to your Home Screen first.',
     denied: 'Notifications are blocked for this site. Allow them in your browser’s site settings to get them here.',
     off: 'Get a notification on this device when someone replies to you or a market you bet on resolves.',
     on: 'Push notifications are on for this device.',
@@ -65,7 +65,7 @@ export const PushSettings = () => {
           {state === 'on' ? 'Turn off' : 'Turn on'}
         </button>
       )}
-      <Dialog open={showSteps} onClose={() => setShowSteps(false)} title='Add MisuseMarket to your Home Screen'
+      <Dialog open={showSteps} onClose={() => setShowSteps(false)} title='Add Casino Transmediale to your Home Screen'
         footer={<div className='flex justify-end'><button type='button' className='btn btn-primary' onClick={() => setShowSteps(false)}>Got it</button></div>}>
         <HomeScreenSteps username={username} />
       </Dialog>
@@ -89,7 +89,7 @@ export const PushTip = () => {
 
   return homeScreen ? (
     <Dialog open onClose={close} title='Get notified on your iPhone'
-      description='Add MisuseMarket to your Home Screen to hear when someone replies to you or a market you bet on resolves.'
+      description='Add Casino Transmediale to your Home Screen to hear when someone replies to you or a market you bet on resolves.'
       footer={<div className='flex justify-end'><button type='button' className='btn btn-primary' onClick={close}>Got it</button></div>}>
       <HomeScreenSteps username={username} />
     </Dialog>

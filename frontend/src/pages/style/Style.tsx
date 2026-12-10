@@ -58,7 +58,7 @@ const Style = () => {
     <div className='space-y-12'>
       <header className='space-y-2'>
         <h1 className='page-title'>Design system</h1>
-        <p className='max-w-prose text-body text-fg-secondary'>Tokens and components used across MisuseMarket. Toggle the theme to check both palettes.</p>
+        <p className='max-w-prose text-body text-fg-secondary'>Tokens and components used across Casino Transmediale. Toggle the theme to check both palettes.</p>
       </header>
 
       <Block title='Colour'>

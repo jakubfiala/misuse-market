@@ -10,7 +10,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data && event.data.text() };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'MisuseMarket', {
+    self.registration.showNotification(data.title || 'Casino Transmediale', {
       body: data.body || '',
       tag: data.tag,
       icon: '/logo192.png',
