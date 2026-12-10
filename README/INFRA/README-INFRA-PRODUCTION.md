@@ -1,17 +1,17 @@
 # Infrastructure: Production Deployment Guide
 
-This document explains how SocialPredict is deployed to **mo/production** at [https://misuse-market.fiala.space](https://misuse-market.fiala.space).
+This document explains how SocialPredict is deployed to **mo/production** at [https://transmediale.casino](https://transmediale.casino).
 
 ## Deployment Contract
 
 - Merge to `main` deploys staging at `kconfs.com`.
-- Publishing a GitHub release deploys production at `misuse-market.fiala.space`.
+- Publishing a GitHub release deploys production at `transmediale.casino`.
 - Manual Docker image workflow runs should not deploy production.
 
 ## Production Host
 
 - Environment name: `mo`
-- Domain: `misuse-market.fiala.space`
+- Domain: `transmediale.casino`
 - DigitalOcean droplet: `breirfoxforecast-alpha`
 - Public IPv4: `<your-server-ip>`
 - Firewall: `port80-access`
@@ -25,8 +25,8 @@ This document explains how SocialPredict is deployed to **mo/production** at [ht
 5. The Ansible production playbook connects to the production host and runs the deployment.
 6. The `socialpredict` workflow waits for the downstream Ansible workflow to
    finish, then performs an external public check of
-   `https://misuse-market.fiala.space/health` and
-   `https://misuse-market.fiala.space/readyz`.
+   `https://transmediale.casino/health` and
+   `https://transmediale.casino/readyz`.
 
 `openpredictionmarkets/ansible_playbooks` is the separate deployment-control
 repo. It owns the GitHub workflow that installs Ansible, loads the production
@@ -100,8 +100,8 @@ installs also default to the conservative `secure-default` profile unless the
 operator explicitly passes a different profile:
 
 ```bash
-./SocialPredict install -e production -d misuse-market.fiala.space -m ops@example.com
-./SocialPredict install -e production -d misuse-market.fiala.space -m ops@example.com -r custom
+./SocialPredict install -e production -d transmediale.casino -m ops@example.com
+./SocialPredict install -e production -d transmediale.casino -m ops@example.com -r custom
 ```
 
 The production/model-office overlay contains:
@@ -144,7 +144,7 @@ Detailed setup lives in [`README-INFRA-HOSTOPS.md`](./README-INFRA-HOSTOPS.md). 
 ~/.keys/socialpredict/mo/
 ```
 
-Expected production settings are `HOSTOPS_HOST=misuse-market.fiala.space`, `HOSTOPS_HOST_IP=<your-server-ip>`, `HOSTOPS_USER=root`, `HOSTOPS_PORT=22`, and `HOSTOPS_REPO_PATH=/opt/socialpredict`. If HostOps SSH is authorized for `mo`, retrieve the generated admin password with:
+Expected production settings are `HOSTOPS_HOST=transmediale.casino`, `HOSTOPS_HOST_IP=<your-server-ip>`, `HOSTOPS_USER=root`, `HOSTOPS_PORT=22`, and `HOSTOPS_REPO_PATH=/opt/socialpredict`. If HostOps SSH is authorized for `mo`, retrieve the generated admin password with:
 
 ```bash
 ./HostOps env get mo ADMIN_PASSWORD
@@ -155,10 +155,10 @@ Expected production settings are `HOSTOPS_HOST=misuse-market.fiala.space`, `HOST
 After a production release deploy, verify:
 
 ```bash
-curl -sS -o /dev/null -w '%{http_code}\n' https://misuse-market.fiala.space/
-curl -sS -o /dev/null -w '%{http_code}\n' https://misuse-market.fiala.space/api/v0/content/home
-curl -sS https://misuse-market.fiala.space/health
-curl -sS https://misuse-market.fiala.space/readyz
+curl -sS -o /dev/null -w '%{http_code}\n' https://transmediale.casino/
+curl -sS -o /dev/null -w '%{http_code}\n' https://transmediale.casino/api/v0/content/home
+curl -sS https://transmediale.casino/health
+curl -sS https://transmediale.casino/readyz
 ```
 
 The GitHub production deploy workflow now performs the `/health` and `/readyz`

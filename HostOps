@@ -57,7 +57,7 @@ Environment directories:
     ~/.keys/socialpredict/<env>/
 
   This lets your local setup mirror your cloud/host setup. For this project,
-  expected names are staging for kconfs.com (unused) and mo for misuse-market.fiala.space.
+  expected names are staging for kconfs.com (unused) and mo for transmediale.casino.
   Other users may choose dev, prod, demo, site, or any other environment name.
 
   List configured local environments with:
@@ -74,7 +74,7 @@ Configuration file:
   This file is local to your machine and should not be committed.
 
 Conventions:
-  mo host defaults to: misuse-market.fiala.space
+  mo host defaults to: transmediale.casino
   key path defaults to: ~/.keys/socialpredict/<env>/id_ed25519
   SSH user defaults to: root
   SSH port defaults to: 22
@@ -267,7 +267,7 @@ load_config_for_env() {
 default_host_for_env() {
   local env="$1"
   case "$env" in
-    mo|production|prod) echo "misuse-market.fiala.space" ;;
+    mo|production|prod) echo "transmediale.casino" ;;
     *) echo "" ;;
   esac
 }
