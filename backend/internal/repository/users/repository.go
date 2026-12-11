@@ -427,6 +427,7 @@ func (r *GormRepository) domainToModel(user *dusers.User) models.User {
 			ModeratorSuspendedAt:      user.ModeratorSuspendedAt,
 		},
 		MustChangePassword: user.MustChangePassword,
+		IsBot:              user.IsBot,
 	}
 }
 
@@ -449,6 +450,7 @@ func (r *GormRepository) modelToDomain(dbUser *models.User) *dusers.User {
 		PersonalLink4:             dbUser.PersonalLink4,
 		APIKey:                    dbUser.APIKey,
 		MustChangePassword:        dbUser.MustChangePassword,
+		IsBot:                     dbUser.IsBot,
 		ModeratorStatus:           dusers.ModeratorStatus(dbUser.ModeratorStatus),
 		ModeratorSuspensionReason: dbUser.ModeratorSuspensionReason,
 		ModeratorSuspendedBy:      dbUser.ModeratorSuspendedBy,

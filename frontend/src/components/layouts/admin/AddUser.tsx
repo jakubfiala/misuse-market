@@ -9,6 +9,7 @@ import type { AdminCreateUserResponse } from '../../../api/types';
 
 function AdminAddUser() {
     const [username, setUsername] = useState('');
+    const [isBot, setIsBot] = useState(false);
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [copied, setCopied] = useState(false);
@@ -28,7 +29,7 @@ function AdminAddUser() {
                     'Content-Type': 'application/json',
                   'Authorization': `Bearer ${token}`,
                 },
-                body: JSON.stringify({ username })
+                body: JSON.stringify({ username, isBot })
             });
             if (!response.ok) {
                 const errMessage = await response.text()
@@ -52,6 +53,7 @@ function AdminAddUser() {
 
     const handleReset = () => {
         setUsername('');
+        setIsBot(false);
         setPassword('');
         setError('');
         setCopied(false);
@@ -80,6 +82,18 @@ function AdminAddUser() {
                         </SiteButton>
                     </div>
                 </div>
+                <label className="flex cursor-pointer items-start gap-3 text-body-sm text-fg">
+                    <input
+                        type="checkbox"
+                        checked={isBot}
+                        onChange={(event) => setIsBot(event.target.checked)}
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+                    />
+                    <span>
+                        <span className="block font-semibold text-fg">Bot account</span>
+                        <span className="mt-0.5 block text-fg-secondary">For automated bots (see bots/README.md). Looks like a regular user and skips the forced password change.</span>
+                    </span>
+                </label>
             </form>
             {password && (
                 <div className="panel panel-pad space-y-4">

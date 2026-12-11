@@ -13,6 +13,8 @@ import (
 type AdminManagedUserCreateRequest struct {
 	Username              string
 	InitialAccountBalance int64
+	// IsBot creates an automated account that logs in without a forced password change.
+	IsBot bool
 }
 
 // AdminManagedUserCreateResult contains the created user fields returned to the admin.
@@ -68,7 +70,8 @@ func (s *Service) CreateAdminManagedUser(ctx context.Context, req AdminManagedUs
 		InitialAccountBalance: req.InitialAccountBalance,
 		AccountBalance:        req.InitialAccountBalance,
 		PersonalEmoji:         randomEmoji(),
-		MustChangePassword:    true,
+		MustChangePassword:    !req.IsBot,
+		IsBot:                 req.IsBot,
 	}
 
 	if exists, err := uniqueness.AnyUserIdentityExists(ctx, user.Username, user.DisplayName, user.Email, user.APIKey); err != nil {

@@ -9527,6 +9527,12 @@ components:
         username:
           type: string
           description: Desired username for the new user.
+        isBot:
+          type: boolean
+          default: false
+          description: >
+            Marks the account as an automated bot. Bots look like regular users everywhere
+            in the API and UI, and are not forced to change their generated password.
 
     AdminCreateUserResponse:
       type: object

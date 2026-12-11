@@ -1,0 +1,32 @@
+# Bot containers. Run alongside the main stack (start that first):
+#   docker compose -f bots/compose.yaml up -d --build
+# Each bot joins the app's network and talks to the backend over HTTP only.
+
+x-bot: &bot
+  restart: unless-stopped
+  # Hard caps so a runaway bot can't starve the app; the backend also rate-limits per container IP.
+  mem_limit: 128m
+  cpus: 0.25
+  environment:
+    SOCIALPREDICT_API_URL: ${SOCIALPREDICT_API_URL:-http://backend:8080}
+  networks:
+    - app
+
+services:
+  example:
+    <<: *bot
+    build: ./example
+    env_file: ./example/.env
+    profiles: [example] # opt-in: only runs with --profile example
+
+  # Add your bot here, e.g.:
+  # mybot:
+  #   <<: *bot
+  #   build: ./mybot
+  #   env_file: ./mybot/.env
+
+networks:
+  app:
+    external: true
+    # socialpredict_dev_network (dev), socialpredict_network (local), socialpredict_internal_network (prod)
+    name: ${SOCIALPREDICT_NETWORK:-socialpredict_dev_network}

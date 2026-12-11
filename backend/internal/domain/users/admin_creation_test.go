@@ -105,3 +105,24 @@ func (r *adminCreateRepo) APIKeyExists(context.Context, string) (bool, error) {
 func (r *adminCreateRepo) AnyUserIdentityExists(context.Context, string, string, string, string) (bool, error) {
 	return false, nil
 }
+
+func TestServiceCreateAdminManagedUserCreatesBot(t *testing.T) {
+	repo := &adminCreateRepo{}
+	service := NewServiceWithDependencies(ServiceDependencies{
+		Writer:     repo,
+		Uniqueness: repo,
+	}, nil, nil)
+
+	if _, err := service.CreateAdminManagedUser(context.Background(), AdminManagedUserCreateRequest{
+		Username:              "freshbot",
+		InitialAccountBalance: 250,
+		IsBot:                 true,
+	}); err != nil {
+		t.Fatalf("CreateAdminManagedUser returned error: %v", err)
+	}
+
+	created := repo.created
+	if created == nil || !created.IsBot || created.MustChangePassword || created.UserType != "REGULAR" {
+		t.Fatalf("expected a regular bot user without forced password change, got %+v", created)
+	}
+}

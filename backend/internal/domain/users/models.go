@@ -29,6 +29,7 @@ type User struct {
 	PersonalLink4             string
 	APIKey                    string
 	MustChangePassword        bool
+	IsBot                     bool
 	ModeratorStatus           ModeratorStatus
 	ModeratorSuspensionReason string
 	ModeratorSuspendedBy      string

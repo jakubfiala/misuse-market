@@ -98,6 +98,7 @@ func processAddUser(r *http.Request, userCreator adminUserCreator, configService
 	result, err := userCreator.CreateAdminManagedUser(r.Context(), dusers.AdminManagedUserCreateRequest{
 		Username:              req.Username,
 		InitialAccountBalance: appConfig.Economics.User.InitialAccountBalance,
+		IsBot:                 req.IsBot,
 	})
 	if err != nil {
 		return nil, addUserCreateError(err)
@@ -114,6 +115,7 @@ func processAddUser(r *http.Request, userCreator adminUserCreator, configService
 
 type addUserRequest struct {
 	Username string `json:"username" validate:"required,min=3,max=30,username"`
+	IsBot    bool   `json:"isBot"`
 }
 
 func decodeAddUserRequest(r *http.Request) (addUserRequest, error) {

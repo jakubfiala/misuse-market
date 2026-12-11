@@ -13,6 +13,8 @@ type User struct {
 	PublicUser
 	PrivateUser
 	MustChangePassword bool `json:"mustChangePassword" gorm:"default:true"`
+	// IsBot marks automated accounts; never serialised so bots look like regular users.
+	IsBot bool `json:"-" gorm:"not null;default:false;index"`
 	ModeratorGovernance
 }
 
